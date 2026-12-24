@@ -507,7 +507,18 @@ button {
 <section id="music">
 <h2>SPACE MUSIC</h2>
 <div class="card"><div style="font-size:55px">🎧</div><h3>CORNFIELD CHASE</h3>
-<audio controls loop style="width:100%"><source src="static/my-song.m4a" type="audio/mp4"></audio>
+
+<audio id="moonMusic" loop preload="auto">
+<source src="static/my-song.m4a" type="audio/mp4">
+</audio>
+<div style="padding:12px;margin:12px 0;background:#111b35;border:1px solid #536b9a;border-radius:12px;color:white">
+<h3>MOON ONE - SOUND SETTINGS</h3>
+<label>Music Volume</label>
+<input id="musicVolume" type="range" min="0" max="100" value="60" style="width:100%">
+<label>Game Effects</label>
+<input id="sfxVolume" type="range" min="0" max="100" value="70" style="width:100%">
+</div>
+
 </div>
 </section>
 <section id="ai">
@@ -591,6 +602,85 @@ function send(){
  c.scrollTop=c.scrollHeight;
 }
 function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// MOON ONE AUDIO SYSTEM
+const moonMusic = document.getElementById('moonMusic');
+const musicSlider = document.getElementById('musicVolume');
+const sfxSlider = document.getElementById('sfxVolume');
+let moonAudioCtx = null;
+
+musicSlider.value = localStorage.getItem('moonMusicVolume') || 60;
+sfxSlider.value = localStorage.getItem('moonSfxVolume') || 70;
+moonMusic.volume = Number(musicSlider.value) / 100;
+
+musicSlider.addEventListener('input', () => {
+ moonMusic.volume = Number(musicSlider.value) / 100;
+ localStorage.setItem('moonMusicVolume', musicSlider.value);
+});
+sfxSlider.addEventListener('input', () => {
+ localStorage.setItem('moonSfxVolume', sfxSlider.value);
+});
+
+function ensureMoonAudio(){
+ if(!moonAudioCtx){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(AudioContextClass) moonAudioCtx = new AudioContextClass();
+ }
+ if(moonAudioCtx && moonAudioCtx.state === 'suspended'){
+  moonAudioCtx.resume();
+ }
+}
+
+function startMoonMusic(){
+ moonMusic.play().catch(()=>{});
+}
+
+function playMoonSfx(type){
+ ensureMoonAudio();
+ if(!moonAudioCtx) return;
+
+ const now = moonAudioCtx.currentTime;
+ const osc = moonAudioCtx.createOscillator();
+ const gain = moonAudioCtx.createGain();
+ const volume = Number(sfxSlider.value) / 100;
+
+ const sounds = {
+  jump: [300, 650, 0.16],
+  step: [115, 80, 0.07],
+  crystal: [720, 1250, 0.24],
+  hit: [180, 55, 0.32]
+ };
+
+ const sound = sounds[type];
+ if(!sound || volume <= 0) return;
+
+ osc.type = type === 'step' || type === 'hit' ? 'triangle' : 'sine';
+ osc.frequency.setValueAtTime(sound[0], now);
+ osc.frequency.exponentialRampToValueAtTime(sound[1], now + sound[2]);
+
+ gain.gain.setValueAtTime(volume * 0.22, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + sound[2]);
+
+ osc.connect(gain);
+ gain.connect(moonAudioCtx.destination);
+ osc.start(now);
+ osc.stop(now + sound[2]);
+}
+
+window.addEventListener('load', startMoonMusic);
+document.addEventListener('pointerdown', () => {
+ ensureMoonAudio();
+ startMoonMusic();
+}, {once:true});
+
+setInterval(() => {
+ if(typeof active !== 'undefined' && active &&
+    typeof p !== 'undefined' && p && p.y >= 260){
+  playMoonSfx('step');
+ }
+}, 380);
+
+
 let cv=document.getElementById('game'),ctx=cv.getContext('2d'),p,obs,score,speed,active=false,best=Number(localStorage.moonBest||0),frame=0,suitColor=localStorage.getItem('moonSuitColor')||'#e8f5ff',crystals=[],lasers=[],meteors=[],particles=[],laserColor=localStorage.getItem('moonLaserColor')||'#8afaff';
 document.getElementById('best').textContent=best;
 document.getElementById('suitColor').value=suitColor;
@@ -610,7 +700,12 @@ function fireLaser(){
 }
 
 function reset(){p={x:85,y:260,vy:0};obs=[];crystals=[];lasers=[];meteors=[];particles=[];score=0;speed=5;frame=0}
-function jump(){if(!active){start();return}if(p.y>=260)p.vy=-13}
+function jump(){
+ ensureMoonAudio();
+ startMoonMusic();
+ if(!active){start();return}
+ if(p.y>=260){p.vy=-13;playMoonSfx('jump')}
+}
 function start(){reset();active=true;loop()}
 
 // MOON_PIXEL_WARSHIPS
@@ -870,7 +965,7 @@ ctx.fillRect(ax+20,ay+42,10,6);
 ctx.fillStyle='#ffffff';
 ctx.fillRect(ax+8+(leg?2:0),ay+47,9,2);
 ctx.fillRect(ax+20+(leg?0:2),ay+47,9,2);
-for(let o of obs){if(o.x<120&&o.x>60&&p.y+48>265){active=false;best=Math.max(best,score);localStorage.moonBest=best;document.getElementById('best').textContent=best;ctx.fillStyle='white';ctx.font='30px Arial';ctx.textAlign='center';ctx.fillText('GAME OVER',400,160);return}}
+for(let o of obs){if(o.x<120&&o.x>60&&p.y+48>265){playMoonSfx('hit');active=false;best=Math.max(best,score);localStorage.moonBest=best;document.getElementById('best').textContent=best;ctx.fillStyle='white';ctx.font='30px Arial';ctx.textAlign='center';ctx.fillText('GAME OVER',400,160);return}}
 obs=obs.filter(o=>o.x>-40);
 
 
@@ -923,6 +1018,7 @@ particles=particles.filter(a=>a.y<360);
 crystals.forEach(c=>{
  if(Math.abs(c.x-100)<25 && Math.abs(c.y-(p.y+25))<38){
   c.taken=true;
+  playMoonSfx('crystal');
   score+=10;
   speed=Math.min(7,speed+0.15);
  }
