@@ -1355,4 +1355,23 @@ document.addEventListener('DOMContentLoaded',()=>{
  </div>
 </div>
 
+
+<div id="moonRecordOver" style="
+display:none;position:fixed;inset:0;z-index:99998;
+background:rgba(1,4,18,.94);color:white;
+align-items:center;justify-content:center;text-align:center;
+font-family:monospace;padding:20px">
+ <div style="background:#101b38;border:2px solid #65bfff;
+ border-radius:14px;padding:25px;width:min(420px,95%)">
+  <h1 style="color:#ff6677">GAME OVER</h1>
+  <p>YOUR RUN HAS ENDED</p>
+  <p>BEST SCORE: <strong id="moonBestDisplay">0</strong></p>
+  <button onclick="moonRestartRecordRun()"
+   style="padding:13px 28px;background:#176fc2;color:white;
+   border:0;border-radius:9px;font-weight:bold">
+   RESTART
+  </button>
+ </div>
+</div>
+
 </body></html>

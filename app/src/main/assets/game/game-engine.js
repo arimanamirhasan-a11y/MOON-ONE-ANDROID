@@ -1127,4 +1127,58 @@ window.moonContinueGame = moonLoadGame;
 window.moonNewCampaign = moonBeginCampaign;
 window.moonNextSceneLine = moonNextSceneLine;
 
+
+// MOON_RECORD_MODE_V1
+let moonBestScore = Number(localStorage.getItem("moonBestScore") || 0);
+let moonRecordStarted = false;
+
+function moonSaveBestScore() {
+  const value = Number(score) || 0;
+  if (value > moonBestScore) {
+    moonBestScore = value;
+    localStorage.setItem("moonBestScore", String(value));
+  }
+}
+
+const moonOldDamage = takeDamage;
+takeDamage = function() {
+  if (gameOver) return;
+  moonSaveBestScore();
+  player.lives = 0;
+  player.vx = 0;
+  player.vy = 0;
+  gameOver = true;
+  sound(130, .2);
+};
+
+const moonRecordOldUpdate = update;
+update = function() {
+  if (!gameOver && !finished) {
+    moonRecordOldUpdate();
+    moonSaveBestScore();
+  }
+  const panel = document.getElementById("moonRecordOver");
+  if (panel) panel.style.display = gameOver ? "flex" : "none";
+};
+
+function moonRestartRecordRun() {
+  moonSaveBestScore();
+  const world = moonCurrentWorld || "Saturn";
+  moonStartStage(world);
+  gameOver = false;
+  finished = false;
+  player.lives = 1;
+  player.x = 80;
+  player.y = 390;
+  player.vx = 0;
+  player.vy = 0;
+  camera = 0;
+  moonRecordStarted = true;
+  const panel = document.getElementById("moonRecordOver");
+  if (panel) panel.style.display = "none";
+}
+
+window.moonRestartRecordRun = moonRestartRecordRun;
+window.moonGetBestScore = () => moonBestScore;
+
 })();
