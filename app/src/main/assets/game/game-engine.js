@@ -5,6 +5,49 @@ const canvas = document.getElementById('moonAdventure');
 if (!canvas) return;
 
 const ctx = canvas.getContext('2d');
+
+// MOON ADVENTURE SETTINGS
+const moonConfig = {
+  suit: localStorage.getItem('moon_adventureSuit') || '#e8f5ff',
+  laser: localStorage.getItem('moon_adventureLaser') || '#55f6ff',
+  crystal: localStorage.getItem('moon_adventureCrystal') || '#55f6ff',
+  sound: Number(localStorage.getItem('moon_adventureSound') ?? 70)
+};
+
+let moonStepSoundAt = 0;
+let moonAudio = null;
+
+function moonPlayStepSound(){
+  if(moonConfig.sound <= 0) return;
+  const now = performance.now();
+  if(now - moonStepSoundAt < 320) return;
+  moonStepSoundAt = now;
+
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if(!Audio) return;
+    if(!moonAudio) moonAudio = new Audio();
+    if(moonAudio.state === 'suspended') moonAudio.resume();
+
+    const osc = moonAudio.createOscillator();
+    const gain = moonAudio.createGain();
+    osc.type = 'square';
+    osc.frequency.value = 105;
+    gain.gain.value = (moonConfig.sound / 100) * 0.035;
+    osc.connect(gain);
+    gain.connect(moonAudio.destination);
+    osc.start();
+    osc.stop(moonAudio.currentTime + 0.045);
+  } catch(e) {}
+}
+
+window.addEventListener('storage', e => {
+  if(e.key === 'moon_adventureSuit') moonConfig.suit = e.newValue;
+  if(e.key === 'moon_adventureLaser') moonConfig.laser = e.newValue;
+  if(e.key === 'moon_adventureCrystal') moonConfig.crystal = e.newValue;
+  if(e.key === 'moon_adventureSound') moonConfig.sound = Number(e.newValue || 0);
+});
+
 const W = 960;
 const H = 540;
 
@@ -95,7 +138,7 @@ function drawWorld() {
   // Energy crystals
   for(let x=350;x<4200;x+=300){
     const y=390+Math.sin(frame*.05+x)*9;
-    ctx.fillStyle='#55f6ff';
+    ctx.fillStyle=moonConfig.crystal;
     ctx.fillRect(x-camera,y,12,22);
     ctx.fillStyle='#d9ffff';
     ctx.fillRect(x+4-camera,y+4,4,8);
