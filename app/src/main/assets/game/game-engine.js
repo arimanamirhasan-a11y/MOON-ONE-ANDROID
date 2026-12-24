@@ -5,233 +5,265 @@ const canvas = document.getElementById('moonAdventure');
 if (!canvas) return;
 
 const ctx = canvas.getContext('2d');
-
-// MOON ADVENTURE SETTINGS
-const moonConfig = {
-  suit: localStorage.getItem('moon_adventureSuit') || '#111827',
-  laser: localStorage.getItem('moon_adventureLaser') || '#55f6ff',
-  crystal: localStorage.getItem('moon_adventureCrystal') || '#55f6ff',
-  sound: Number(localStorage.getItem('moon_adventureSound') ?? 70)
-};
-
-let moonStepSoundAt = 0;
-let moonAudio = null;
-
-function moonPlayStepSound(){
-  if(moonConfig.sound <= 0) return;
-  const now = performance.now();
-  if(now - moonStepSoundAt < 320) return;
-  moonStepSoundAt = now;
-
-  try {
-    const Audio = window.AudioContext || window.webkitAudioContext;
-    if(!Audio) return;
-    if(!moonAudio) { const AudioContextClass = window.AudioContext || window.webkitAudioContext; if(!AudioContextClass) return; moonAudio = new AudioContextClass(); }
-    if(moonAudio.state === 'suspended') moonAudio.resume();
-
-    const osc = moonAudio.createOscillator();
-    const gain = moonAudio.createGain();
-    osc.type = 'square';
-    osc.frequency.value = 105;
-    gain.gain.value = (moonConfig.sound / 100) * 0.035;
-    osc.connect(gain);
-    gain.connect(moonAudio.destination);
-    osc.start();
-    osc.stop(moonAudio.currentTime + 0.045);
-  } catch(e) {}
-}
-
-window.addEventListener('storage', e => {
-  if(e.key === 'moon_adventureSuit') moonConfig.suit = e.newValue;
-  if(e.key === 'moon_adventureLaser') moonConfig.laser = e.newValue;
-  if(e.key === 'moon_adventureCrystal') moonConfig.crystal = e.newValue;
-  if(e.key === 'moon_adventureSound') moonConfig.sound = Number(e.newValue || 0);
-});
-
-const W = 960;
-const H = 540;
-
+const W = 960, H = 540;
 canvas.width = W;
 canvas.height = H;
+ctx.imageSmoothingEnabled = false;
 
 const keys = {};
 let camera = 0;
 let frame = 0;
 let score = 0;
-let running = true;
-let shots = [];
-let meteors = [];
-let particles = [];
+let crystalsFound = 0;
+let gameOver = false;
+let finished = false;
+let audio = null;
 
 const player = {
-  x: 100, y: 300, w: 30, h: 48,
-  vx: 0, vy: 0, speed: 4,
-  grounded: false, facing: 1
+  x: 80, y: 390, w: 34, h: 52,
+  vx: 0, vy: 0, grounded: false,
+  facing: 1, lives: 5
 };
 
 const platforms = [
-  {x:0,y:465,w:700,h:75},
-  {x:760,y:420,w:240,h:120},
-  {x:1080,y:465,w:400,h:75},
-  {x:1570,y:400,w:280,h:140},
-  {x:1940,y:465,w:650,h:75},
-  {x:2700,y:420,w:350,h:120},
-  {x:3100,y:465,w:700,h:75},
-  {x:3900,y:390,w:350,h:150}
+  {x:0,y:455,w:470,h:120},
+  {x:520,y:410,w:180,h:35},
+  {x:750,y:350,w:160,h:35},
+  {x:970,y:430,w:250,h:100},
+  {x:1290,y:365,w:170,h:35},
+  {x:1530,y:300,w:190,h:35},
+  {x:1800,y:420,w:240,h:100},
+  {x:2130,y:355,w:190,h:35},
+  {x:2390,y:290,w:180,h:35},
+  {x:2650,y:420,w:240,h:100},
+  {x:2970,y:350,w:190,h:35},
+  {x:3250,y:285,w:190,h:35},
+  {x:3530,y:420,w:650,h:120}
 ];
 
-function rect(x,y,w,h,color) {
-  ctx.fillStyle = color;
+const crystals = [
+  {x:300,y:405},{x:590,y:365},{x:820,y:305},
+  {x:1080,y:385},{x:1350,y:320},{x:1600,y:255},
+  {x:1900,y:375},{x:2200,y:310},{x:2470,y:245},
+  {x:2750,y:375},{x:3030,y:305},{x:3310,y:240}
+];
+
+const coins = [];
+for(let i=0;i<18;i++){
+  coins.push({x:400+i*190,y:280+(i%3)*35,taken:false});
+}
+
+const hazards = [
+  {x:1050,y:410,w:90,h:20},
+  {x:1850,y:400,w:110,h:20},
+  {x:2700,y:400,w:100,h:20}
+];
+
+const enemies = [
+  {x:850,y:310,dir:1,min:770,max:900},
+  {x:1650,y:250,dir:-1,min:1540,max:1690},
+  {x:2500,y:240,dir:1,min:2400,max:2530}
+];
+
+const bullets = [];
+
+function sound(freq=500,duration=.08){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    if(!audio)audio=new AC();
+    if(audio.state==='suspended')audio.resume();
+    const o=audio.createOscillator();
+    const g=audio.createGain();
+    o.type='square';
+    o.frequency.value=freq;
+    g.gain.value=.035;
+    o.connect(g);
+    g.connect(audio.destination);
+    o.start();
+    o.stop(audio.currentTime+duration);
+  }catch(e){}
+}
+
+function rect(x,y,w,h,color){
+  ctx.fillStyle=color;
   ctx.fillRect(Math.round(x-camera),Math.round(y),w,h);
 }
 
-function astronaut(x,y) {
-  // Preserve the original MOON ONE pixel astronaut
-  const walking =
-    player.grounded &&
-    (keys.ArrowLeft || keys.ArrowRight || keys.KeyA || keys.KeyD);
-
-  const step = walking ? Math.floor(frame / 7) % 2 : 0;
-  const leftLeg = step ? 2 : 0;
-  const rightLeg = step ? 0 : 2;
-
-  if (walking && typeof moonPlayStepSound === 'function') {
-    moonPlayStepSound();
-  }
-
-  // Original black outline and helmet
-  rect(x+7,y,18,8,'#111827');
-  rect(x+3,y+8,26,25,'#101827');
-
-  // Animated legs
-  rect(x+7-leftLeg,y+33,8,15,'#111827');
-  rect(x+19+rightLeg,y+33,8,15,'#111827');
-
-  // Original helmet and red visor
-  rect(x+6,y+2,20,19,'#d7eaff');
-  rect(x+9,y+5,15,12,'#e53955');
-
-  // Suit and energy panel
-  rect(x+7,y+22,17,18,
-       typeof moonConfig !== 'undefined' ? moonConfig.suit : '#111827');
-  rect(x+11,y+25,9,7,'#4deaff');
-
-  // Original boots
-  rect(x+3-leftLeg,y+43,11,5,'#64748b');
-  rect(x+19+rightLeg,y+43,11,5,'#64748b');
-}
-
-function drawBackground() {
-  ctx.fillStyle='#070b20';
+function drawBackground(){
+  ctx.fillStyle='#020817';
   ctx.fillRect(0,0,W,H);
 
   for(let i=0;i<100;i++){
-    const x=(i*173-camera*.25)%W;
-    const y=(i*97)%H;
-    ctx.fillStyle=i%4===0?'#64eaff':'#ffffff';
-    ctx.fillRect((x+W)%W,y,2,2);
+    let x=(i*137-camera*.18)%(W+40);
+    if(x<0)x+=W+40;
+    let y=(i*71)%H;
+    ctx.fillStyle=i%4===0?'#62caff':'#ffffff';
+    ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
   }
 
-  // Distant planet
-  ctx.fillStyle='#342d70';
+  // Blue pixel Saturn
+  ctx.save();
+  ctx.translate(650-camera*.12,185);
+  ctx.strokeStyle='#286ad8';
+  ctx.lineWidth=18;
   ctx.beginPath();
-  ctx.arc(760-camera*.08,140,100,0,Math.PI*2);
+  ctx.ellipse(0,0,180,48,-.35,0,Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle='#174eae';
+  ctx.beginPath();
+  ctx.arc(0,0,105,0,Math.PI*2);
   ctx.fill();
+  ctx.fillStyle='#3987ed';
+  ctx.fillRect(-75,-45,150,20);
+  ctx.fillRect(-90,-10,180,18);
+  ctx.fillRect(-65,30,130,16);
+  ctx.restore();
 
-  ctx.fillStyle='#6755a9';
-  ctx.fillRect(650-camera*.08,130,100,9);
-}
-
-function drawWorld() {
-  for(const p of platforms){
-    rect(p.x,p.y,p.w,p.h,'#293b62');
-    rect(p.x,p.y,p.w,8,'#58d8ed');
-    for(let i=0;i<p.w;i+=35){
-      rect(p.x+i,p.y+18,18,4,'#40547e');
-    }
-  }
-
-  // Energy crystals
-  for(let x=350;x<4200;x+=300){
-    const y=390+Math.sin(frame*.05+x)*9;
-    ctx.fillStyle=moonConfig.crystal;
-    ctx.fillRect(x-camera,y,12,22);
-    ctx.fillStyle='#d9ffff';
-    ctx.fillRect(x+4-camera,y+4,4,8);
+  // Distant floating rocks
+  for(let i=0;i<13;i++){
+    let x=(i*113-camera*.3)%(W+100);
+    if(x<0)x+=W+100;
+    let y=220+(i*53)%180;
+    ctx.fillStyle='#303c73';
+    ctx.fillRect(x,y,25,15);
+    ctx.fillRect(x+5,y-7,18,8);
   }
 }
 
-function fire() {
-  shots.push({
-    x:player.x+player.w,
-    y:player.y+22,
-    vx:9*player.facing
+function drawPlatform(p){
+  const x=p.x-camera;
+  if(x+p.w<0||x>W)return;
+  ctx.fillStyle='#45558a';
+  ctx.fillRect(x,p.y,p.w,p.h);
+  ctx.fillStyle='#7189bd';
+  ctx.fillRect(x,p.y,p.w,7);
+  ctx.fillStyle='#8bdc86';
+  ctx.fillRect(x,p.y-5,p.w,6);
+
+  for(let bx=0;bx<p.w;bx+=26){
+    ctx.fillStyle='#28365f';
+    ctx.fillRect(x+bx,p.y+13,20,13);
+    ctx.fillStyle='#586b9b';
+    ctx.fillRect(x+bx+3,p.y+15,12,5);
+  }
+}
+
+function drawAstronaut(){
+  const x=player.x-camera, y=player.y;
+  const walking=player.grounded && Math.abs(player.vx)>.1;
+  const step=walking && Math.floor(frame/7)%2===0 ? 5:0;
+
+  // Backpack
+  ctx.fillStyle='#8da6c9';
+  ctx.fillRect(x+2,y+18,8,22);
+  ctx.fillStyle='#37caff';
+  ctx.fillRect(x+3,y+24,5,7);
+
+  // Legs
+  ctx.fillStyle='#e6edf7';
+  ctx.fillRect(x+9,y+34,8,13+step);
+  ctx.fillRect(x+20,y+34,8,13-step);
+
+  // Boots
+  ctx.fillStyle='#526c91';
+  ctx.fillRect(x+5,y+46+step,13,6);
+  ctx.fillRect(x+19,y+46-step,13,6);
+
+  // Body
+  ctx.fillStyle='#e9f2ff';
+  ctx.fillRect(x+8,y+18,20,21);
+  ctx.fillStyle='#55cfff';
+  ctx.fillRect(x+14,y+24,10,8);
+  ctx.fillStyle='#2567b4';
+  ctx.fillRect(x+16,y+26,6,4);
+
+  // Arms
+  ctx.fillStyle='#dceaff';
+  ctx.fillRect(x+1,y+22,8,17);
+  ctx.fillRect(x+27,y+22,7,17);
+  ctx.fillStyle='#6683ad';
+  ctx.fillRect(x,y+35,9,6);
+  ctx.fillRect(x+27,y+35,9,6);
+
+  // Helmet
+  ctx.fillStyle='#8fa9ca';
+  ctx.fillRect(x+6,y,25,23);
+  ctx.fillStyle='#f1f7ff';
+  ctx.fillRect(x+9,y+2,19,17);
+  ctx.fillStyle='#075db9';
+  ctx.fillRect(x+11,y+4,15,12);
+  ctx.fillStyle='#65d9ff';
+  ctx.fillRect(x+13,y+5,5,3);
+}
+
+function drawCrystal(x,y){
+  const sx=x-camera;
+  ctx.fillStyle='#1474c9';
+  ctx.fillRect(sx+5,y,8,8);
+  ctx.fillStyle='#42eaff';
+  ctx.fillRect(sx+2,y+8,14,18);
+  ctx.fillStyle='#b8ffff';
+  ctx.fillRect(sx+6,y+5,5,19);
+  ctx.fillStyle='#168bd9';
+  ctx.fillRect(sx+5,y+26,8,6);
+}
+
+function drawEnemy(e){
+  const x=e.x-camera;
+  ctx.fillStyle='#c13b40';
+  ctx.fillRect(x,e.y,30,22);
+  ctx.fillStyle='#ff7777';
+  ctx.fillRect(x+5,e.y+3,20,10);
+  ctx.fillStyle='#111827';
+  ctx.fillRect(x+7,e.y+7,5,5);
+  ctx.fillRect(x+19,e.y+7,5,5);
+  ctx.fillStyle='#899ab8';
+  ctx.fillRect(x+3,e.y+20,6,7);
+  ctx.fillRect(x+22,e.y+20,6,7);
+}
+
+function fire(){
+  if(gameOver||finished)return;
+  bullets.push({
+    x:player.facing===1?player.x+player.w:player.x-15,
+    y:player.y+23,
+    vx:player.facing*9
   });
+  sound(850,.06);
 }
 
-function drawShots() {
-  for(const s of shots){
-    s.x+=s.vx;
-    rect(s.x,s.y,18,5,'#ff424e');
-    rect(s.x+3,s.y-2,10,9,'#ffb3bb');
-  }
-  shots=shots.filter(s=>s.x>camera-50&&s.x<camera+W+50);
-}
+function update(){
+  if(gameOver||finished)return;
+  frame++;
 
-function spawnMeteor() {
-  meteors.push({
-    x:camera+W+30,
-    y:80+Math.random()*240,
-    vx:-(3+Math.random()*3),
-    size:12+Math.random()*13
-  });
-}
-
-function drawMeteors() {
-  for(const m of meteors){
-    m.x+=m.vx;
-    rect(m.x,m.y,m.size,m.size,'#b87953');
-    rect(m.x+4,m.y+3,m.size/2,4,'#f2b17b');
-  }
-  meteors=meteors.filter(m=>m.x>camera-100);
-}
-
-function drawHUD() {
-  ctx.fillStyle='#ffffff';
-  ctx.font='bold 20px monospace';
-  ctx.fillText('MOON ONE',25,35);
-  ctx.fillText('ENERGY: '+score,25,65);
-  ctx.fillText('MISSION: FIND THE SIGNAL',620,35);
-}
-
-function update() {
-  if(keys.ArrowRight || keys.KeyD){
-    player.vx=player.speed;
-    player.facing=1;
-  } else if(keys.ArrowLeft || keys.KeyA){
-    player.vx=-player.speed;
+  player.vx=0;
+  if(keys.ArrowLeft||keys.KeyA){
+    player.vx=-4;
     player.facing=-1;
-  } else {
-    player.vx=0;
+  }
+  if(keys.ArrowRight||keys.KeyD){
+    player.vx=4;
+    player.facing=1;
   }
 
   player.x+=player.vx;
+  player.x=Math.max(0,player.x);
 
   if((keys.Space||keys.ArrowUp||keys.KeyW)&&player.grounded){
     player.vy=-12;
     player.grounded=false;
+    sound(620,.12);
   }
 
-  player.vy+=0.55;
+  player.vy+=.55;
   player.y+=player.vy;
   player.grounded=false;
 
   for(const p of platforms){
-    if(player.x+player.w>p.x &&
-       player.x<p.x+p.w &&
-       player.y+player.h>=p.y &&
-       player.y+player.h<=p.y+20 &&
-       player.vy>=0){
+    if(player.x+player.w>p.x&&player.x<p.x+p.w&&
+       player.y+player.h>=p.y&&
+       player.y+player.h<=p.y+18&&player.vy>=0){
       player.y=p.y-player.h;
       player.vy=0;
       player.grounded=true;
@@ -239,75 +271,179 @@ function update() {
   }
 
   if(player.y>H+100){
-    player.x=100;
+    player.x=Math.max(80,player.x-180);
     player.y=300;
     player.vy=0;
+    player.lives--;
+    sound(130,.2);
   }
 
-  camera=Math.max(0,Math.min(player.x-300,3400));
+  for(const e of enemies){
+    e.x+=e.dir*1.1;
+    if(e.x<e.min||e.x>e.max)e.dir*=-1;
 
-  if(frame%100===0) spawnMeteor();
-
-  for(const m of meteors){
-    if(player.x+player.w>m.x&&player.x<m.x+m.size&&
-       player.y+player.h>m.y&&player.y<m.y+m.size){
-      player.x=Math.max(0,player.x-45);
+    if(player.x+player.w>e.x&&player.x<e.x+30&&
+       player.y+player.h>e.y&&player.y<e.y+27){
+      player.x=Math.max(0,player.x-90);
+      player.lives--;
+      sound(120,.2);
     }
   }
 
-  for(const s of shots){
-    for(const m of meteors){
-      if(s.x<m.x+m.size&&s.x+18>m.x&&
-         s.y<m.y+m.size&&s.y+5>m.y){
-        m.x=-1000;
-        s.x=100000;
-        score+=5;
+  for(const h of hazards){
+    if(player.x+player.w>h.x&&player.x<h.x+h.w&&
+       player.y+player.h>h.y-10&&player.y<h.y+h.h){
+      player.x=Math.max(0,player.x-120);
+      player.lives--;
+      sound(110,.2);
+    }
+  }
+
+  for(const c of crystals){
+    if(!c.taken&&Math.abs(player.x-c.x)<25&&
+       Math.abs(player.y+25-c.y)<35){
+      c.taken=true;
+      crystalsFound++;
+      score+=10;
+      sound(1100,.15);
+    }
+  }
+
+  for(const c of coins){
+    if(!c.taken&&Math.abs(player.x-c.x)<22&&
+       Math.abs(player.y+25-c.y)<30){
+      c.taken=true;
+      score+=5;
+      sound(950,.07);
+    }
+  }
+
+  for(const b of bullets)b.x+=b.vx;
+  for(const b of bullets){
+    for(const e of enemies){
+      if(Math.abs(b.x-e.x)<25&&Math.abs(b.y-e.y)<25){
+        e.x=-1000;
+        b.x=10000;
+        score+=20;
       }
     }
   }
+
+  while(bullets.length&&
+        (bullets[0].x<camera-100||bullets[0].x>camera+W+100)){
+    bullets.shift();
+  }
+
+  camera=Math.max(0,Math.min(player.x-300,3220));
+
+  if(player.lives<=0)gameOver=true;
+  if(player.x>4000)finished=true;
 }
 
-function draw() {
+function draw(){
   drawBackground();
-  drawWorld();
-  drawMeteors();
-  drawShots();
-  astronaut(player.x,player.y);
-  drawHUD();
+
+  for(const p of platforms)drawPlatform(p);
+
+  // Spikes
+  for(const h of hazards){
+    const x=h.x-camera;
+    ctx.fillStyle='#d9e8ff';
+    for(let i=0;i<h.w;i+=18){
+      ctx.beginPath();
+      ctx.moveTo(x+i,h.y+10);
+      ctx.lineTo(x+i+9,h.y-8);
+      ctx.lineTo(x+i+18,h.y+10);
+      ctx.fill();
+    }
+    ctx.fillStyle='#b72f46';
+    ctx.fillRect(x,h.y+10,h.w,7);
+  }
+
+  for(const c of crystals)if(!c.taken)drawCrystal(c.x,c.y);
+
+  for(const c of coins){
+    if(c.taken)continue;
+    ctx.fillStyle='#ffbd25';
+    ctx.fillRect(c.x-camera,c.y,13,17);
+    ctx.fillStyle='#fff18a';
+    ctx.fillRect(c.x-camera+4,c.y+3,4,10);
+  }
+
+  for(const e of enemies)if(e.x>-500)drawEnemy(e);
+
+  for(const b of bullets){
+    ctx.fillStyle='#45eaff';
+    ctx.fillRect(b.x-camera,b.y,17,5);
+  }
+
+  drawAstronaut();
+
+  // HUD
+  ctx.fillStyle='#ffffff';
+  ctx.font='bold 20px monospace';
+  ctx.fillText('MOON ONE',20,32);
+  ctx.fillText('STAGE 1-1: SPACE RUINS',610,32);
+  ctx.fillText('CRYSTALS: '+crystalsFound+'/12',20,62);
+  ctx.fillText('SCORE: '+score,20,88);
+  ctx.fillText('LIVES: '+'♥ '.repeat(Math.max(0,player.lives)),20,116);
+
+  if(frame<240){
+    ctx.fillStyle='#06132ddd';
+    ctx.fillRect(260,175,440,90);
+    ctx.strokeStyle='#49d9ff';
+    ctx.strokeRect(260,175,440,90);
+    ctx.fillStyle='white';
+    ctx.font='bold 20px monospace';
+    ctx.fillText('MISSION: FIND THE ENERGY CRYSTALS',280,210);
+    ctx.font='16px monospace';
+    ctx.fillText('SHADOW: The signal begins here...',280,240);
+  }
+
+  if(gameOver||finished){
+    ctx.fillStyle='#020817dd';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#ffffff';
+    ctx.textAlign='center';
+    ctx.font='bold 38px monospace';
+    ctx.fillText(finished?'STAGE COMPLETE!':'MISSION FAILED',W/2,240);
+    ctx.font='20px monospace';
+    ctx.fillText('TAP TO RESTART',W/2,290);
+    ctx.textAlign='left';
+  }
 }
 
-function loop() {
-  if(!running)return;
-  frame++;
+function loop(){
   update();
   draw();
   requestAnimationFrame(loop);
 }
 
+function restart(){
+  location.reload();
+}
+
 window.addEventListener('keydown',e=>{
   keys[e.code]=true;
-  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)){
-    e.preventDefault();
-  }
+  if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
   if(e.code==='KeyF')fire();
+  if((gameOver||finished)&&e.code==='Enter')restart();
 });
 
 window.addEventListener('keyup',e=>keys[e.code]=false);
-
 
 document.querySelectorAll('.touchBtn[data-key]').forEach(btn=>{
   const key=btn.dataset.key;
   btn.addEventListener('pointerdown',e=>{
     e.preventDefault();
     keys[key]=true;
-    if(key==='Space' && player.grounded){
+    if(key==='Space'&&player.grounded){
       player.vy=-12;
       player.grounded=false;
+      sound(620,.12);
     }
   });
-  const release=()=>{
-    keys[key]=false;
-  };
+  const release=()=>keys[key]=false;
   btn.addEventListener('pointerup',release);
   btn.addEventListener('pointercancel',release);
   btn.addEventListener('lostpointercapture',release);
@@ -321,17 +457,8 @@ if(laserButton){
   });
 }
 
-canvas.addEventListener('pointerdown',e=>{
-  const r=canvas.getBoundingClientRect();
-  const x=e.clientX-r.left;
-  if(x>r.width*.7)fire();
-  else if(x<r.width*.3)keys.ArrowLeft=true;
-  else keys.ArrowRight=true;
-});
-
-canvas.addEventListener('pointerup',()=>{
-  keys.ArrowLeft=false;
-  keys.ArrowRight=false;
+canvas.addEventListener('pointerdown',()=>{
+  if(gameOver||finished)restart();
 });
 
 loop();
