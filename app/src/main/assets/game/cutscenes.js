@@ -23,6 +23,7 @@
   ];
 
   let index = 0;
+  let cinematicFrame = 0;
   let timer = null;
   let canvas, ctx, overlay;
 
@@ -35,7 +36,7 @@
     ctx.fillStyle = "#080d28";
     ctx.fillRect(0,0,960,540);
     for(let i=0;i<100;i++){
-      const x=(i*137)%960;
+      const x=(i*137 + cinematicFrame*(i%3+1))%960;
       const y=(i*79)%540;
       pixel(x,y,3,3,i%3 ? "#d9edff" : "#65dfff");
     }
@@ -71,7 +72,7 @@
     pixel(420,250,120,190,"#dce8f5");
     pixel(440,220,80,40,"#e53955");
     pixel(450,440,60,55,"#ff9b43");
-    astronaut(475,330);
+    astronaut(475,330 + Math.round(Math.sin(cinematicFrame*0.08)*5));
     pixel(460,485,40,30,"#ffb347");
     pixel(445,515,70,25,"#e85b35");
   }
@@ -80,7 +81,7 @@
     stars();
     ctx.save();
     ctx.translate(650,260);
-    ctx.rotate(-0.2);
+    ctx.rotate(-0.2 + Math.sin(cinematicFrame*0.015)*0.12);
     ctx.strokeStyle="#d5b879";
     ctx.lineWidth=24;
     ctx.beginPath();
@@ -89,8 +90,8 @@
     ctx.restore();
     pixel(555,170,190,190,"#d9b36b");
     pixel(590,205,120,120,"#e8c987");
-    astronaut(250,360);
-    shadow(700,360);
+    astronaut(250,360 + Math.round(Math.sin(cinematicFrame*0.08)*4));
+    shadow(700,360 + Math.round(Math.sin(cinematicFrame*0.06)*3));
   }
 
   function drawCore() {
@@ -99,8 +100,8 @@
     pixel(410,170,140,140,"#7d38d5");
     pixel(440,200,80,80,"#a8faff");
     pixel(465,225,30,30,"#ffffff");
-    astronaut(230,360);
-    shadow(700,360);
+    astronaut(230,360 + Math.round(Math.sin(cinematicFrame*0.08)*4));
+    shadow(700,360 + Math.round(Math.sin(cinematicFrame*0.06)*3));
   }
 
   function drawSacrifice() {
@@ -108,19 +109,31 @@
     pixel(0,470,960,70,"#16264a");
     pixel(430,160,100,100,"#fff2b0");
     pixel(455,185,50,50,"#a8faff");
-    astronaut(280,370);
-    shadow(610,370);
+    astronaut(280,370 + Math.round(Math.sin(cinematicFrame*0.08)*4));
+    shadow(610,370 + Math.round(Math.sin(cinematicFrame*0.06)*3));
     pixel(590,330,70,8,"#f8e6a0");
     pixel(620,300,8,70,"#f8e6a0");
   }
 
   function render() {
     if(!overlay) return;
-    ctx.clearRect(0,0,960,540);
-    scenes[index].draw();
     document.getElementById("cutTitle").textContent=scenes[index].title;
     document.getElementById("cutText").textContent=scenes[index].text;
     document.getElementById("cutCount").textContent=(index+1)+" / "+scenes.length;
+    drawFrame();
+  }
+
+  function drawFrame() {
+    if(!overlay) return;
+    ctx.clearRect(0,0,960,540);
+    scenes[index].draw();
+  }
+
+  function animateCinematic() {
+    if(!overlay) return;
+    cinematicFrame++;
+    drawFrame();
+    requestAnimationFrame(animateCinematic);
   }
 
   function close() {
@@ -148,6 +161,7 @@
     canvas=overlay.querySelector("canvas");
     ctx=canvas.getContext("2d");
     render();
+    requestAnimationFrame(animateCinematic);
 
     overlay.querySelector("#cutNext").onclick=()=>{
       if(index<scenes.length-1){index++;render();}
