@@ -5,8 +5,6 @@ import android.os.Bundle
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.webkit.WebChromeClient
-import android.webkit.WebSettings
-import android.view.View
 import android.view.WindowManager
 
 class MainActivity : Activity() {
@@ -16,7 +14,6 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
         window.setSoftInputMode(
             WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
         )
@@ -26,16 +23,15 @@ class MainActivity : Activity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            mediaPlaybackRequiresUserGesture = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             allowFileAccess = true
+            mediaPlaybackRequiresUserGesture = true
         }
 
         webView.webViewClient = WebViewClient()
         webView.webChromeClient = WebChromeClient()
 
         setContentView(webView)
-        webView.loadUrl("http://127.0.0.1:8080")
+        webView.loadUrl("file:///android_asset/index.html")
     }
 
     override fun onBackPressed() {
