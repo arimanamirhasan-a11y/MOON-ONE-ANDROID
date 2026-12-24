@@ -1284,6 +1284,13 @@ font-size:20px;font-weight:bold">
 🪐 STAGES - SELECT PLANET
 </button>
 <button onclick="moonShowStoryMenu()" style="display:block;margin:12px auto;padding:16px;background:#123d70;color:white;border:2px solid #55dfff;border-radius:12px;font-size:20px">🚀 STORY CAMPAIGN</button>
+
+<div id="moonCampaignControls" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px">
+ <button onclick="moonManualSave()">SAVE GAME</button>
+ <button onclick="moonContinueGame()">CONTINUE</button>
+ <button onclick="moonNewCampaign()">NEW STORY</button>
+</div>
+
 <section id="adventure" style="display:none;width:100%;max-width:1600px;margin:auto;padding:8px">
 <h2>MOON ONE: THE LAST SIGNAL</h2>
 <canvas id="moonAdventure" style="width:100%;height:auto;display:block;background:#070b20;image-rendering:pixelated;touch-action:pan-y"></canvas>
@@ -1330,4 +1337,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 \n<script src="game/cutscenes.js"></script>
+
+<div id="moonCinema" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(1,4,18,.96);color:white;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:monospace">
+ <div style="width:min(560px,95%);border:2px solid #6b8edc;background:#101a35;padding:24px;border-radius:12px">
+  <h2 id="moonCinemaTitle">MOON ONE</h2>
+  <p id="moonCinemaText" style="min-height:55px;line-height:1.7">Mission begins.</p>
+  <button onclick="moonNextSceneLine()" style="padding:10px 24px">NEXT</button>
+ </div>
+</div>
+
 </body></html>
