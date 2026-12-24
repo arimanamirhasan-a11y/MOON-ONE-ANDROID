@@ -507,7 +507,7 @@ button {
 <section id="music">
 <h2>SPACE MUSIC</h2>
 <div class="card"><div style="font-size:55px">🎧</div><h3>CORNFIELD CHASE</h3>
-<audio controls loop style="width:100%"><source src="my-song.m4a" type="audio/mp4"></audio>
+<audio controls loop style="width:100%"><source src="static/my-song.m4a" type="audio/mp4"></audio>
 </div>
 </section>
 <section id="ai">
@@ -805,7 +805,7 @@ for(let x=0;x<800;x+=32){
   ctx.fillRect(x,316,16,4);
 }
 p.vy+=.65;p.y+=p.vy;if(p.y>260){p.y=260;p.vy=0}
-if(frame%Math.max(35,Math.floor(95-speed*5))===0)obs.push({x:820});
+if(frame%Math.max(75,Math.floor(115-speed*2))===0)obs.push({x:820});
 // PURPLE BONUS CRYSTALS
 if(frame%190===0)crystals.push({x:820,y:215+Math.random()*45});
 crystals.forEach(c=>{
@@ -831,7 +831,7 @@ ctx.fillRect(o.x-20,275,40,12);
 ctx.fillStyle='#d5c5ff';
 ctx.fillRect(o.x-7,270,7,6);
 ctx.fillStyle='#392d70';
-ctx.fillRect(o.x+8,284,8,7);if(!o.p&&o.x<85){o.p=true;score++;speed=Math.min(12,5+score*.16)}});
+ctx.fillRect(o.x+8,284,8,7);if(!o.p&&o.x<85){o.p=true;score++;speed=Math.min(7,5+score*.04)}});
 // MOON ONE PIXEL ASTRONAUT
 let ax=85, ay=p.y;
 let leg= Math.floor(frame/8)%2;
@@ -924,7 +924,7 @@ crystals.forEach(c=>{
  if(Math.abs(c.x-100)<25 && Math.abs(c.y-(p.y+25))<38){
   c.taken=true;
   score+=10;
-  speed=Math.min(12,speed+0.7);
+  speed=Math.min(7,speed+0.15);
  }
 });
 crystals=crystals.filter(c=>!c.taken&&c.x>-30);

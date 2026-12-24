@@ -23,8 +23,8 @@ class MainActivity : Activity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
-            allowFileAccess = true
             mediaPlaybackRequiresUserGesture = true
+            allowFileAccess = true
         }
 
         webView.webViewClient = WebViewClient()
@@ -34,6 +34,7 @@ class MainActivity : Activity() {
         webView.loadUrl("file:///android_asset/index.html")
     }
 
+    @Deprecated("Deprecated in Android")
     override fun onBackPressed() {
         if (webView.canGoBack()) {
             webView.goBack()
