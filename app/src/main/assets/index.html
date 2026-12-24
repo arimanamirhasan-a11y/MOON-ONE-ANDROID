@@ -14,7 +14,7 @@ header{padding:25px;background:#11152d;border-bottom:2px solid #735cff}
 nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:18px}
 button{background:#192044;color:white;border:1px solid #70dfff;padding:13px;border-radius:8px;cursor:pointer}
 button:hover{background:#6245bb}
-section{display:none;max-width:900px;margin:25px auto;padding:15px}
+section{display:none;max-width:1035px;margin:25px auto;padding:15px}
 section.active{display:block}
 .hero{padding:50px 10px;background:radial-gradient(#393078,#090b20);border-radius:15px}
 
@@ -479,11 +479,12 @@ button {
   <p>INITIALIZING GALAXY...</p>
   <div class="load-track"><div id="moonLoadBar"></div></div>
   <span id="moonLoadPercent">0%</span>
-  <p>4K EDITION</p>
+  <img src="moon-logo.png" alt="MOON ONE" style="display:block;width:min(240px,70vw);height:auto;margin:0 auto 18px;object-fit:contain;">
+  <p>MOON ONE</p>
  </div>
 </div>
 
-<header><div class="logo">MOON ONE</div><p>YOUR PIXEL GALAXY</p></header>
+<header><img src="moon-logo.png" alt="MOON ONE" style="display:block;width:min(240px,70vw);height:auto;margin:0 auto 18px;object-fit:contain;"><div class="logo">MOON ONE</div><p>YOUR PIXEL GALAXY</p></header>
 <nav>
 <button onclick="show('home')">HOME</button>
 <button onclick="show('games')">GAMES</button>
@@ -968,7 +969,7 @@ for(let x=0;x<800;x+=32){
   ctx.fillRect(x,316,16,4);
 }
 p.vy+=.65;p.y+=p.vy;if(p.y>260){p.y=260;p.vy=0}
-if(frame%Math.max(75,Math.floor(115-speed*2))===0)obs.push({x:820});
+if(frame%Math.max(35,Math.floor(95-speed*5))===0)obs.push({x:820});
 // PURPLE BONUS CRYSTALS
 if(frame%190===0)crystals.push({x:820,y:215+Math.random()*45});
 crystals.forEach(c=>{
@@ -994,7 +995,7 @@ ctx.fillRect(o.x-20,275,40,12);
 ctx.fillStyle='#d5c5ff';
 ctx.fillRect(o.x-7,270,7,6);
 ctx.fillStyle='#392d70';
-ctx.fillRect(o.x+8,284,8,7);if(!o.p&&o.x<85){o.p=true;score++;speed=Math.min(7,5+score*.04)}});
+ctx.fillRect(o.x+8,284,8,7);if(!o.p&&o.x<85){o.p=true;score++;speed=Math.min(12,5+score*.16)}});
 // MOON ONE PIXEL ASTRONAUT
 let ax=85, ay=p.y;
 let leg= Math.floor(frame/8)%2;
@@ -1088,7 +1089,7 @@ crystals.forEach(c=>{
   c.taken=true;
   playMoonSfx('crystal');
   score+=10;
-  speed=Math.min(7,speed+0.15);
+  speed=Math.min(12,speed+0.7);
  }
 });
 crystals=crystals.filter(c=>!c.taken&&c.x>-30);
