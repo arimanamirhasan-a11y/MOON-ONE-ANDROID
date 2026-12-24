@@ -8,7 +8,7 @@ const ctx = canvas.getContext('2d');
 
 // MOON ADVENTURE SETTINGS
 const moonConfig = {
-  suit: localStorage.getItem('moon_adventureSuit') || '#e8f5ff',
+  suit: localStorage.getItem('moon_adventureSuit') || '#111827',
   laser: localStorage.getItem('moon_adventureLaser') || '#55f6ff',
   crystal: localStorage.getItem('moon_adventureCrystal') || '#55f6ff',
   sound: Number(localStorage.getItem('moon_adventureSound') ?? 70)
@@ -26,7 +26,7 @@ function moonPlayStepSound(){
   try {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if(!Audio) return;
-    if(!moonAudio) moonAudio = new Audio();
+    if(!moonAudio) { const AudioContextClass = window.AudioContext || window.webkitAudioContext; if(!AudioContextClass) return; moonAudio = new AudioContextClass(); }
     if(moonAudio.state === 'suspended') moonAudio.resume();
 
     const osc = moonAudio.createOscillator();
@@ -86,23 +86,39 @@ function rect(x,y,w,h,color) {
 }
 
 function astronaut(x,y) {
-  // Black outline
+  // Preserve the original MOON ONE pixel astronaut
+  const walking =
+    player.grounded &&
+    (keys.ArrowLeft || keys.ArrowRight || keys.KeyA || keys.KeyD);
+
+  const step = walking ? Math.floor(frame / 7) % 2 : 0;
+  const leftLeg = step ? 2 : 0;
+  const rightLeg = step ? 0 : 2;
+
+  if (walking && typeof moonPlayStepSound === 'function') {
+    moonPlayStepSound();
+  }
+
+  // Original black outline and helmet
   rect(x+7,y,18,8,'#111827');
   rect(x+3,y+8,26,25,'#101827');
-  rect(x+7,y+33,8,15,'#111827');
-  rect(x+19,y+33,8,15,'#111827');
 
-  // Helmet
+  // Animated legs
+  rect(x+7-leftLeg,y+33,8,15,'#111827');
+  rect(x+19+rightLeg,y+33,8,15,'#111827');
+
+  // Original helmet and red visor
   rect(x+6,y+2,20,19,'#d7eaff');
   rect(x+9,y+5,15,12,'#e53955');
 
-  // Suit
-  rect(x+7,y+22,17,18,'#111827');
+  // Suit and energy panel
+  rect(x+7,y+22,17,18,
+       typeof moonConfig !== 'undefined' ? moonConfig.suit : '#111827');
   rect(x+11,y+25,9,7,'#4deaff');
 
-  // Boots
-  rect(x+3,y+43,11,5,'#64748b');
-  rect(x+19,y+43,11,5,'#64748b');
+  // Original boots
+  rect(x+3-leftLeg,y+43,11,5,'#64748b');
+  rect(x+19+rightLeg,y+43,11,5,'#64748b');
 }
 
 function drawBackground() {
