@@ -487,7 +487,7 @@ button {
 <header><img src="moon-logo.png" alt="MOON ONE" style="display:block;width:min(240px,70vw);height:auto;margin:0 auto 18px;object-fit:contain;"><div class="logo">MOON ONE</div><p>YOUR PIXEL GALAXY</p></header>
 <nav>
 <button onclick="show('home')">HOME</button>
-<button onclick="show('games')">GAMES</button>
+<button onclick="show('adventure')">GAMES</button>
 <button onclick="show('music')">MUSIC</button>
 <button onclick="show('ai')">MOON AI</button>
 </nav>
@@ -511,7 +511,7 @@ button {
  <div class="mountain m3"></div>
  <div class="river"></div>
 </div>
-<h1>WELCOME TO MOON ONE</h1><p>Explore the galaxy</p><button onclick="show('games')">PLAY NOW</button></div>
+<h1>WELCOME TO MOON ONE</h1><p>Explore the galaxy</p><button onclick="show('adventure')">PLAY NOW</button></div>
 <div class="card"><h3>SPACE MUSIC</h3><button onclick="show('music')">LISTEN NOW</button></div>
 <div class="card"><h3>MOON AI</h3><button onclick="show('ai')">OPEN AI</button></div>
 </section>
@@ -570,10 +570,17 @@ button {
 </section>
 <script>
 function show(id){
- document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
+ document.querySelectorAll('section').forEach(x=>{
+   x.classList.remove('active');
+   x.style.display='';
+ });
+ const page=document.getElementById(id);
+ if(!page)return;
+ page.classList.add('active');
  if(id==='games') requestAnimationFrame(resizeMoonCanvas);
+ if(id==='adventure') page.style.display='block';
 }
+
 function send(){
  const q=document.getElementById('question');
  const v=q.value.trim();
@@ -1127,4 +1134,29 @@ reset();
 })();
 
 </script>
+
+<section id="adventure" style="display:none;max-width:1200px;margin:auto;padding:12px">
+<h2>MOON ONE: THE LAST SIGNAL</h2>
+<canvas id="moonAdventure" style="width:100%;height:auto;display:block;background:#070b20;image-rendering:pixelated;touch-action:pan-y"></canvas>
+
+<div id="touchControls" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px auto;max-width:600px">
+<button class="touchBtn" data-key="ArrowLeft">LEFT</button>
+<button class="touchBtn" data-key="ArrowRight">RIGHT</button>
+<button class="touchBtn" data-key="Space">JUMP</button>
+<button class="touchBtn" id="laserTouch">LASER</button>
+</div>
+<p style="color:white">MOVE: LEFT / RIGHT | JUMP | LASER</p>
+<style>
+.touchBtn{
+background:#172d59;color:white;border:2px solid #65dfff;
+border-radius:12px;padding:17px 20px;font-weight:bold;
+font-size:16px;touch-action:none;min-width:75px;
+}
+.touchBtn:active{background:#087da8}
+</style>
+
+<button onclick="location.reload()">BACK TO MENU</button>
+</section>
+<script src="game/game-engine.js"></script>
+
 </body></html>
