@@ -2,35 +2,47 @@ package com.moonone.app
 
 import android.app.Activity
 import android.os.Bundle
-import android.graphics.Color
-import android.view.Gravity
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.view.View
+import android.view.WindowManager
 
 class MainActivity : Activity() {
+
+    private lateinit var webView: WebView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER
-        layout.setBackgroundColor(Color.rgb(5, 8, 25))
-        layout.setPadding(24, 24, 24, 24)
+        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+        window.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+        )
 
-        val title = TextView(this)
-        title.text = "MOON ONE"
-        title.textSize = 38f
-        title.setTextColor(Color.rgb(255, 205, 70))
-        title.gravity = Gravity.CENTER
+        webView = WebView(this)
 
-        val subtitle = TextView(this)
-        subtitle.text = "YOUR UNIVERSE BEGINS HERE"
-        subtitle.textSize = 14f
-        subtitle.setTextColor(Color.WHITE)
-        subtitle.gravity = Gravity.CENTER
+        webView.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            allowFileAccess = true
+        }
 
-        layout.addView(title)
-        layout.addView(subtitle)
-        setContentView(layout)
+        webView.webViewClient = WebViewClient()
+        webView.webChromeClient = WebChromeClient()
+
+        setContentView(webView)
+        webView.loadUrl("http://127.0.0.1:8080")
+    }
+
+    override fun onBackPressed() {
+        if (webView.canGoBack()) {
+            webView.goBack()
+        } else {
+            super.onBackPressed()
+        }
     }
 }
