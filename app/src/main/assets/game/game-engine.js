@@ -1171,4 +1171,143 @@ window.moonLoadFromSlot = function(slot){
   }
 };
 
+
+/* MOON ULTIMATE SYSTEM */
+let moonCoins = Number(localStorage.getItem('moonCoins') || 0);
+let moonRecord = Number(localStorage.getItem('moonRecord') || 0);
+let moonShipUnlocked = localStorage.getItem('moonShipUnlocked') === 'yes';
+let moonShipMode = false;
+let moonPaused = false;
+let moonWave = 1;
+
+function moonSaveProgress(){
+  localStorage.setItem('moonCoins', String(moonCoins));
+  localStorage.setItem('moonRecord', String(moonRecord));
+  localStorage.setItem('moonShipUnlocked', moonShipUnlocked ? 'yes':'no');
+}
+
+function moonUpdateRecord(){
+  if(typeof score !== 'undefined' && score > moonRecord){
+    moonRecord = score;
+    localStorage.setItem('moonRecord', String(moonRecord));
+  }
+}
+
+function moonBuyShip(){
+  if(moonShipUnlocked) return true;
+  if(moonCoins < 100) return false;
+  moonCoins -= 100;
+  moonShipUnlocked = true;
+  moonSaveProgress();
+  return true;
+}
+
+function moonBuyColor(color){
+  if(moonCoins < 20) return false;
+  moonCoins -= 20;
+  localStorage.setItem('moonSuitColor', color);
+  moonSaveProgress();
+  return true;
+}
+
+function moonCollectCoin(){
+  moonCoins++;
+  moonSaveProgress();
+}
+
+function moonTogglePause(){
+  moonPaused = !moonPaused;
+  return moonPaused;
+}
+
+function moonStartShip(){
+  if(!moonShipUnlocked && !moonBuyShip()) return false;
+  moonShipMode = true;
+  return true;
+}
+
+function moonShipFire(){
+  if(!moonShipMode || moonPaused) return;
+  if(typeof bullets !== 'undefined' && typeof player !== 'undefined'){
+    bullets.push({
+      x:player.x + player.w,
+      y:player.y + 20,
+      vx:12,
+      shipLaser:true
+    });
+  }
+}
+
+function moonSaveSlot(slot){
+  try{
+    const state = {
+      player:player,
+      score:score,
+      camera:camera,
+      frame:frame,
+      coins:moonCoins,
+      record:moonRecord,
+      wave:moonWave,
+      world:typeof moonCurrentWorld !== 'undefined' ? moonCurrentWorld : 'Saturn',
+      savedAt:new Date().toISOString()
+    };
+    localStorage.setItem('moonSlot'+slot,JSON.stringify(state));
+    return true;
+  }catch(e){return false;}
+}
+
+function moonLoadSlot(slot){
+  try{
+    const d = JSON.parse(localStorage.getItem('moonSlot'+slot)||'null');
+    if(!d || !d.player) return false;
+    Object.assign(player,d.player);
+    score=d.score||0;
+    camera=d.camera||0;
+    frame=d.frame||0;
+    moonCoins=d.coins||0;
+    moonRecord=d.record||0;
+    moonWave=d.wave||1;
+    gameOver=false;
+    finished=false;
+    moonSaveProgress();
+    return true;
+  }catch(e){return false;}
+}
+
+const moonBaseUpdate = update;
+update = function(){
+  if(moonPaused) return;
+  moonBaseUpdate();
+
+  if(typeof score !== 'undefined') moonUpdateRecord();
+
+  if(gameOver){
+    // Endless mode: restart the run instead of ending the game.
+    moonWave++;
+    gameOver=false;
+    finished=false;
+    if(typeof player !== 'undefined'){
+      player.lives=5;
+      player.x=80;
+      player.y=300;
+      player.vx=0;
+      player.vy=0;
+      player.grounded=false;
+    }
+    if(typeof camera !== 'undefined') camera=0;
+
+    // More traps, without increasing enemy speed.
+    if(typeof hazards !== 'undefined'){
+      for(let i=0;i<Math.min(3+moonWave,14);i++){
+        hazards.push({
+          x:450+i*260,
+          y:435,
+          w:40+Math.min(moonWave*2,35),
+          h:22
+        });
+      }
+    }
+  }
+};
+
 })();
