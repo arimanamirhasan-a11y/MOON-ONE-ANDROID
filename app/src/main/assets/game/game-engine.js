@@ -577,9 +577,10 @@ let invulnerableUntil = 0;
 
 
 
+
 function takeDamage(knockback=100){
   const now = performance.now();
-  if(gameOver || finished || now < invulnerableUntil) return false;
+  if(now < invulnerableUntil) return false;
 
   invulnerableUntil = now + 1300;
   player.lives--;
@@ -588,17 +589,32 @@ function takeDamage(knockback=100){
   sound(130, .2);
 
   if(player.lives <= 0){
-    player.lives = 0;
-    gameOver = true;
+    player.lives = 5;
+    moonWaveNumber++;
+    player.x = 80;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = false;
+    camera = 0;
+    gameOver = false;
+    finished = false;
 
-    const best = Number(localStorage.getItem('moonBestScore') || 0);
-    if(score > best){
-      localStorage.setItem('moonBestScore', String(score));
+    const count = Math.min(4 + moonWaveNumber * 2, 24);
+    const width = Math.min(38 + moonWaveNumber * 3, 95);
+
+    for(let i=0; i<count; i++){
+      hazards.push({
+        x:420 + i*145,
+        y:435,
+        w:width,
+        h:22
+      });
     }
   }
-
   return true;
 }
+
 
 
 
@@ -980,6 +996,66 @@ update = function(){
 
     // Keep five-life rules, but do not refill lives between waves.
     if(player.lives < 1) player.lives = 1;
+  }
+};
+
+
+
+/* MOON ENDLESS TRAP WAVES V2 */
+let moonWaveNumber = 1;
+
+const moonUpdateBeforeEndless = update;
+
+update = function(){
+  moonUpdateBeforeEndless();
+
+  if(finished && !gameOver){
+    finished = false;
+    moonWaveNumber++;
+
+    // بازگشت به ابتدای مسیر برای موج جدید
+    player.x = 80;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = false;
+    camera = 0;
+
+    // موج سخت‌تر: تله‌های بیشتر و پهن‌تر، نه سریع‌تر
+    const count = Math.min(4 + moonWaveNumber * 2, 24);
+    const width = Math.min(38 + moonWaveNumber * 3, 95);
+
+    for(let i=0; i<count; i++){
+      const x = 420 + i * 145;
+      hazards.push({
+        x:x,
+        y:435,
+        w:width,
+        h:22
+      });
+    }
+
+    // تعداد دشمن‌ها بیشتر می‌شود؛ سرعت حرکتشان تغییر نمی‌کند.
+    const enemyCount = Math.min(2 + Math.floor(moonWaveNumber / 2), 8);
+
+    for(let i=0; i<enemyCount; i++){
+      const x = 650 + i * 350;
+      enemies.push({
+        x:x,
+        y:390,
+        dir:i%2 ? 1 : -1,
+        min:x-55,
+        max:x+55
+      });
+    }
+
+    // بازی پس از پایان موج متوقف نمی‌شود.
+    gameOver = false;
+    player.lives = 5;
+
+    if(typeof score !== 'undefined'){
+      score += 100 * moonWaveNumber;
+    }
   }
 };
 

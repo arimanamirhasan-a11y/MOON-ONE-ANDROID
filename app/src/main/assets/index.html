@@ -623,6 +623,45 @@ button:active, .moonMenuBtn:active, .touchBtn:active {
 }
 </style>
 
+
+<style id="moon-endless-style">
+#moonSettings {
+  border-radius:20px;
+  padding:14px;
+}
+.moonSettingCategory {
+  background:linear-gradient(140deg,#101d3c,#21133c);
+  border:1px solid #78cfff;
+  border-radius:18px;
+  padding:15px;
+  margin:12px 0;
+  color:#e7f8ff;
+}
+.moonSettingCategory h3 {
+  color:#8eeaff;
+  border-bottom:2px solid #795bff;
+  padding-bottom:9px;
+}
+.moonSettingCategory button {
+  border-radius:16px !important;
+  min-height:54px;
+}
+#moonOrientationButton {
+  width:100% !important;
+  min-height:65px !important;
+  font-size:19px !important;
+}
+#moonAdventure canvas {
+  width:100%;
+  height:auto;
+  max-width:100%;
+  border-radius:18px;
+}
+.moonSettingCategory input[type=range] {
+  width:100%;
+}
+</style>
+
 </head>
 
 <body>
@@ -1766,6 +1805,74 @@ html, body { margin:0; }
     document.addEventListener('DOMContentLoaded', organizeMoonSettings);
   else organizeMoonSettings();
   setTimeout(organizeMoonSettings, 1000);
+})();
+</script>
+
+
+<script id="moon-display-settings">
+(function(){
+ function organize(){
+   const settings = document.getElementById('moonSettings');
+   if(!settings || settings.dataset.moonReady === '1') return;
+   settings.dataset.moonReady = '1';
+
+   function category(name, description){
+     const box = document.createElement('section');
+     box.className = 'moonSettingCategory';
+     box.innerHTML = '<h3>'+name+'</h3><p>'+description+'</p>';
+     settings.appendChild(box);
+     return box;
+   }
+
+   const display = category('DISPLAY','Screen size, zoom and orientation.');
+   const audio = category('AUDIO','Music and sound effects.');
+   const suit = category('ASTRONAUT','Customize your astronaut.');
+
+   function findText(text){
+     return [...document.querySelectorAll('div,section,label,h2,h3,p')]
+       .find(e => e.children.length < 3 &&
+       (e.textContent || '').trim().toUpperCase() === text);
+   }
+
+   // Move the existing zoom control card, if found.
+   const zoomLabel = findText('GAME ZOOM');
+   if(zoomLabel){
+     let card = zoomLabel;
+     for(let i=0;i<4 && card.parentElement;i++){
+       if(card.parentElement.querySelector('input[type=range]')){
+         card = card.parentElement;
+         break;
+       }
+       card = card.parentElement;
+     }
+     display.appendChild(card);
+   }
+
+   // Move the existing fullscreen control.
+   const full = [...document.querySelectorAll('button')]
+     .find(b => /FULL SCREEN|FULLSCREEN/i.test(b.textContent));
+   if(full && !display.contains(full)){
+     display.appendChild(full);
+   }
+
+   const rotate = document.getElementById('moonOrientationButton');
+   if(rotate) display.appendChild(rotate);
+
+   const picker = document.getElementById('moonSuitPicker');
+   if(picker) suit.appendChild(picker);
+
+   const audioTools = document.getElementById('moonAudioTools');
+   if(audioTools) audio.appendChild(audioTools);
+
+   category('CONTROLS','Use the on-screen buttons to move, jump and fire.');
+   category('INFORMATION','MOON ONE: THE LAST SIGNAL');
+ }
+
+ if(document.readyState === 'loading')
+   document.addEventListener('DOMContentLoaded', organize);
+ else organize();
+
+ setTimeout(organize,1200);
 })();
 </script>
 
