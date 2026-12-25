@@ -1,0 +1,1879 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOON ONE</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+*{box-sizing:border-box}
+body{margin:0;background:#070817;color:white;font-family:Arial;text-align:center}
+header{padding:25px;background:#11152d;border-bottom:2px solid #735cff}
+.logo{font:28px 'Press Start 2P';color:#77dcff;text-shadow:3px 3px #714bff}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:18px}
+button{background:#192044;color:white;border:1px solid #70dfff;padding:13px;border-radius:8px;cursor:pointer}
+button:hover{background:#6245bb}
+section{display:none;max-width:1035px;margin:25px auto;padding:15px}
+section.active{display:block}
+.hero{padding:50px 10px;background:radial-gradient(#393078,#090b20);border-radius:15px}
+
+.moon{font-size:90px}
+.hero{position:relative;overflow:hidden;min-height:390px}
+.scene{
+ position:relative;height:270px;overflow:hidden;
+ background:linear-gradient(#080b29,#29205e 70%,#10152c);
+ image-rendering:pixelated;
+}
+.scene:before{
+ content:"✦  ·  ✧    ·   ✦   ·   ✧     ✦";
+ position:absolute;top:20px;left:0;width:100%;
+ color:#fff;font-size:23px;letter-spacing:15px;
+ text-shadow:0 0 12px #80dfff;
+}
+.pixelmoon{
+ position:absolute;top:35px;left:calc(50% - 55px);
+ width:110px;height:110px;background:#d8eaff;
+ box-shadow:0 0 25px #83baff,0 0 60px #6854ff;
+ clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%);
+}
+.mountain{
+ position:absolute;bottom:40px;width:0;height:0;
+ border-left:170px solid transparent;
+ border-right:170px solid transparent;
+ border-bottom:160px solid #34266d;
+}
+.m1{left:-70px}
+.m2{right:-70px;border-bottom-color:#49348c}
+.m3{left:32%;border-bottom-color:#211b50}
+.river{
+ position:absolute;bottom:0;left:0;width:100%;height:65px;
+ background:repeating-linear-gradient(0deg,#1464a4 0 8px,#55c9ff 8px 12px,#173c86 12px 20px);
+}
+
+.card{background:#111630;border:1px solid #5747ad;border-radius:12px;padding:20px;margin:12px}
+#game{width:100%;background:#080b20;border:2px solid #705aff;touch-action:manipulation}
+.stats{display:flex;justify-content:space-around;padding:12px;color:#7ce4ff}
+input{padding:13px;background:#10152e;color:white;border:1px solid #70dfff;border-radius:8px}
+#chat{height:240px;overflow:auto;text-align:left;background:#10152e;padding:12px;margin:12px}
+.msg{padding:10px;background:#22294c;margin:7px;border-radius:8px}
+
+/* MOON ONE PIXEL ANIMATIONS */
+.scene{isolation:isolate}
+.pixelmoon{
+ animation:moonGlow 3s ease-in-out infinite alternate;
+}
+@keyframes moonGlow{
+ from{filter:brightness(.85);box-shadow:0 0 20px #83baff}
+ to{filter:brightness(1.3);box-shadow:0 0 45px #83baff,0 0 90px #6854ff}
+}
+.scene:after{
+ content:"✦  ·   ✧     ·  ✦     ·    ✧   ✦";
+ position:absolute;z-index:3;top:15px;left:0;width:100%;
+ color:white;font-size:17px;letter-spacing:10px;
+ animation:stars 4s ease-in-out infinite alternate;
+ pointer-events:none;
+}
+@keyframes stars{
+ from{opacity:.35;transform:translateY(0)}
+ to{opacity:1;transform:translateY(8px)}
+}
+.river{
+ animation:water 1.2s linear infinite;
+ background-size:100% 40px;
+}
+@keyframes water{
+ from{background-position:0 0}
+ to{background-position:0 40px}
+}
+.mountain{filter:drop-shadow(0 0 8px #6854ff)}
+.shooting{
+ position:absolute;z-index:4;top:45px;left:-100px;
+ width:75px;height:3px;
+ background:linear-gradient(90deg,transparent,#fff,#75dfff);
+ transform:rotate(-25deg);
+ animation:meteor 4s linear infinite;
+}
+.shooting.two{
+ top:110px;animation-delay:2.5s;animation-duration:5s;
+}
+@keyframes meteor{
+ 0%{left:-100px;top:35px;opacity:0}
+ 8%{opacity:1}
+ 35%{left:110%;top:180px;opacity:0}
+ 100%{left:110%;opacity:0}
+}
+
+
+/* MOON ONE SPACE SCENE */
+.scene {
+  overflow: hidden;
+  background-color: #08051f;
+  background-image:
+    radial-gradient(ellipse at 75% 65%, #48208055, transparent 38%),
+    radial-gradient(ellipse at 20% 80%, #123d8066, transparent 45%),
+    linear-gradient(180deg,#05051b,#101044 65%,#211044);
+}
+.scene .pixelmoon {
+  z-index: 4;
+}
+.space-planet {
+  position:absolute;
+  z-index:2;
+  width:42px;height:42px;
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 28%,#ffb4e8,#a34cff 55%,#482078);
+  box-shadow:0 0 22px #b65cff;
+  top:55px;right:75px;
+  animation:planetFloat 5s ease-in-out infinite alternate;
+}
+.space-planet.ringed {
+  width:52px;height:52px;
+  top:155px;right:210px;
+  background:radial-gradient(circle at 30% 30%,#fff0a8,#d68c4b 65%,#75422e);
+  box-shadow:0 0 20px #ffbd75;
+}
+.space-planet.ringed:after {
+  content:"";
+  position:absolute;
+  width:82px;height:19px;
+  border:4px solid #e8c1ff;
+  border-radius:50%;
+  left:-19px;top:15px;
+  transform:rotate(-20deg);
+}
+@keyframes planetFloat {
+  from{transform:translateY(-5px)}
+  to{transform:translateY(8px)}
+}
+.scene .shooting {z-index:5}
+.scene .mountain,.scene .river {z-index:3}
+
+
+/* MOON ONE FULL PIXEL ART THEME */
+* {
+  image-rendering: pixelated;
+  box-sizing: border-box;
+}
+
+body {
+  background: #070d27 !important;
+  color: #d9efff !important;
+  font-family: monospace !important;
+}
+
+h1,h2,h3,p,label {
+  font-family: monospace !important;
+  text-shadow: 2px 2px #263b78;
+}
+
+button {
+  background: #172d58 !important;
+  color: #c9efff !important;
+  border: 3px solid #8bcfff !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #090f2c !important;
+  font-family: monospace !important;
+  font-weight: bold !important;
+  transition: transform .12s, background .12s;
+}
+
+button:active {
+  transform: translate(3px,3px);
+  box-shadow: 1px 1px 0 #090f2c !important;
+}
+
+section, .card, #chat, .msg {
+  border-radius: 0 !important;
+  border-color: #547fc5 !important;
+}
+
+input {
+  background: #101b3b !important;
+  color: #d9efff !important;
+  border: 2px solid #8bcfff !important;
+  border-radius: 0 !important;
+  font-family: monospace !important;
+}
+
+.scene {
+  background-color: #080e2d !important;
+  background-image:
+    radial-gradient(circle at 15% 20%, #ffffff 1px, transparent 2px),
+    radial-gradient(circle at 75% 30%, #a9eaff 1px, transparent 2px),
+    radial-gradient(circle at 40% 65%, #ffffff 1px, transparent 2px),
+    linear-gradient(#080e2d,#171849) !important;
+  background-size: 37px 41px, 59px 53px, 71px 67px, 100% 100% !important;
+}
+
+.space-planet.ringed {
+  background: #9eeaff !important;
+  border: 5px solid #d5f7ff !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 15px #8bdfff !important;
+}
+
+.space-planet.ringed:after {
+  border: 5px solid #bceeff !important;
+  border-radius: 0 !important;
+  box-shadow: 0 0 8px #9eeaff;
+}
+
+.space-planet:not(.ringed) {
+  background: #8d9fff !important;
+  border: 4px solid #c5d5ff !important;
+  border-radius: 0 !important;
+}
+
+#game {
+  image-rendering: pixelated !important;
+  border: 4px solid #8bcfff !important;
+  box-shadow: 0 0 18px #477eff !important;
+}
+
+a {
+  color: #9eeaff;
+}
+
+
+/* ICE BLUE PIXEL SATURN */
+.scene {
+  background-color: #050b29 !important;
+  background-image:
+    radial-gradient(circle,#d9f6ff 1px,transparent 2px),
+    radial-gradient(circle,#8dbdff 1px,transparent 2px),
+    linear-gradient(180deg,#050923,#111744 65%,#24204e) !important;
+  background-size: 43px 47px,67px 59px,100% 100% !important;
+}
+
+.space-planet.ringed {
+  width: 76px !important;
+  height: 76px !important;
+  top: 85px !important;
+  right: 90px !important;
+  position: absolute !important;
+  z-index: 4 !important;
+  isolation: isolate;
+  border: 0 !important;
+  border-radius: 0 !important;
+  clip-path: polygon(
+    25% 0,75% 0,75% 8%,92% 8%,
+    92% 25%,100% 25%,100% 75%,
+    92% 75%,92% 92%,75% 92%,
+    75% 100%,25% 100%,25% 92%,
+    8% 92%,8% 75%,0 75%,0 25%,
+    8% 25%,8% 8%,25% 8%
+  );
+  background:
+    linear-gradient(180deg,transparent 0 18%,#d9f8ff 18% 28%,transparent 28%),
+    linear-gradient(90deg,#559bc9,#b9efff 45%,#77b9e8 75%,#3978b6) !important;
+  box-shadow: 0 0 25px #83dfff !important;
+  animation: saturnFloat 4s ease-in-out infinite alternate,
+             saturnGlow 3s ease-in-out infinite alternate;
+}
+
+.space-planet.ringed:after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 125px !important;
+  height: 25px !important;
+  left: -28px !important;
+  top: 25px !important;
+  border: 6px solid #bdefff !important;
+  border-radius: 0 !important;
+  transform: rotate(-20deg);
+  box-shadow: 0 0 12px #79dfff;
+}
+
+.space-planet.ringed:before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 7px;
+  left: 18px;
+  top: 20px;
+  background: #efffff;
+  box-shadow: 22px 18px 0 #8edfff;
+}
+
+@keyframes saturnFloat {
+  from { transform: translateY(-5px); }
+  to { transform: translateY(7px); }
+}
+
+@keyframes saturnGlow {
+  from { filter: brightness(.9); }
+  to { filter: brightness(1.25); }
+}
+
+.scene .pixelmoon {
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 14px #b4eaff);
+}
+
+
+/* VISIBLE PIXEL SATURN */
+.scene {
+  position: relative !important;
+  overflow: hidden !important;
+  background-color: #080d2c !important;
+}
+
+.saturn-display {
+  position: absolute !important;
+  top: 28px !important;
+  right: 45px !important;
+  width: 155px !important;
+  height: 115px !important;
+  z-index: 20 !important;
+  animation: saturn-bob 4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.saturn-ring {
+  position: absolute;
+  width: 145px;
+  height: 35px;
+  left: 3px;
+  top: 39px;
+  border: 8px solid #a9eaff;
+  background: #527fae;
+  transform: rotate(-20deg);
+  box-shadow: 0 0 12px #72d9ff;
+  z-index: 1;
+}
+
+.saturn-body {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  left: 38px;
+  top: 18px;
+  z-index: 2;
+  background:
+    linear-gradient(180deg,
+      #e0fbff 0 15%,
+      #9cddf5 15% 28%,
+      #62b5df 28% 42%,
+      #b9edff 42% 57%,
+      #65b5df 57% 75%,
+      #397eae 75% 100%);
+  clip-path: polygon(
+    25% 0,75% 0,75% 8%,92% 8%,
+    92% 25%,100% 25%,100% 75%,
+    92% 75%,92% 92%,75% 92%,
+    75% 100%,25% 100%,25% 92%,
+    8% 92%,8% 75%,0 75%,0 25%,
+    8% 25%,8% 8%,25% 8%
+  );
+  box-shadow: 0 0 25px #9eeaff;
+}
+
+.saturn-display::after {
+  content: "✦";
+  position: absolute;
+  right: 0;
+  top: 0;
+  color: #d7f7ff;
+  font-size: 17px;
+  animation: saturn-star 1.5s infinite alternate;
+}
+
+@keyframes saturn-bob {
+  from { transform: translateY(-4px); }
+  to { transform: translateY(7px); }
+}
+
+@keyframes saturn-star {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
+
+.scene .space-planet {
+  display: none !important;
+}
+
+
+/* MOON ONE PIXEL UPGRADE 3 */
+body {
+  background: #05091e !important;
+  color: #d9f5ff !important;
+  font-family: monospace !important;
+}
+button {
+  border: 3px solid #9be6ff !important;
+  border-radius: 0 !important;
+  background: #172e59 !important;
+  color: #e4faff !important;
+  box-shadow: 4px 4px #080d28 !important;
+}
+.scene {
+  position: relative !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(ellipse at 50% 100%,#30316e 0%,transparent 65%),
+    linear-gradient(#050923,#111b49 70%,#24204e) !important;
+  border: 3px solid #80cfff !important;
+}
+.saturn-display {
+  display: block !important;
+  transform-origin: center;
+  filter: drop-shadow(0 0 12px #80dcff);
+}
+.saturn-ring {
+  border-color: #b9efff !important;
+  background: #79b9df !important;
+  box-shadow: 0 0 16px #8ee5ff !important;
+}
+.saturn-body {
+  background: repeating-linear-gradient(
+    0deg,#4b9bc9 0 8px,#c5f3ff 8px 15px,
+    #82c8e8 15px 22px
+  ) !important;
+}
+#game {
+  border: 4px solid #91e3ff !important;
+  box-shadow: 0 0 22px #387fdc !important;
+  image-rendering: pixelated !important;
+}
+#chat,.msg,input {
+  border-radius: 0 !important;
+}
+
+</style>
+
+<style>
+#moonLoading {
+ position:fixed; inset:0; z-index:99999;
+ display:flex; align-items:center; justify-content:center;
+ background:radial-gradient(circle,#18285b,#030611 75%);
+ color:white; font-family:Arial; text-align:center;
+}
+#moonLoading .loader-content {width:80%;max-width:420px}
+#moonLoading h1 {letter-spacing:7px;color:#a8eaff}
+#moonLoading .load-track {
+ height:12px;background:#202d50;border-radius:20px;
+ overflow:hidden;margin:25px 0;
+}
+#moonLoadBar {
+ width:0;height:100%;
+ background:linear-gradient(90deg,#397dff,#8afaff);
+ transition:width .15s;
+}
+#moonLoading.moon-hidden {
+ opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;
+}
+#game {
+ display:block;width:100%;height:auto;
+ aspect-ratio:800 / 340;max-width:100%;
+ image-rendering:pixelated;
+}
+</style>
+
+<style id="moon-big-screen">
+#adventure {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 1600px !important;
+  margin: 0 auto !important;
+  padding: 8px !important;
+  background: radial-gradient(ellipse at 50% 20%, #123d78, #050b20 75%) !important;
+  border: 1px solid #286bb5;
+  border-radius: 14px;
+}
+#adventure h2 {
+  color: #a8eaff;
+  font-family: monospace;
+  font-size: clamp(20px, 4vw, 32px);
+  text-shadow: 0 0 14px #168cff;
+  margin: 8px 0 12px;
+}
+#moonAdventure {
+  display: block !important;
+  box-sizing: border-box;
+  width: 100% !important;
+  height: auto !important;
+  max-height: calc(100dvh - 190px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  margin: 0 auto;
+  border: 3px solid #398bd8;
+  border-radius: 10px;
+  background: #06132e;
+  image-rendering: pixelated;
+  box-shadow: 0 0 25px #087bd966;
+}
+#touchControls {
+  max-width: 900px !important;
+  gap: 12px !important;
+  margin: 14px auto !important;
+}
+#touchControls .touchBtn {
+  min-width: 90px !important;
+  min-height: 55px !important;
+  padding: 14px 22px !important;
+  font-size: 17px !important;
+  background: linear-gradient(180deg,#164c83,#092448) !important;
+  border: 2px solid #68cfff !important;
+  border-radius: 12px !important;
+  color: white !important;
+  box-shadow: 0 0 12px #168cff55;
+}
+#touchControls .touchBtn:active {
+  background: #087da8 !important;
+  transform: scale(.96);
+}
+@media (max-width: 600px) {
+  #adventure { padding: 4px !important; }
+  #moonAdventure { max-height: 65dvh; }
+  #touchControls .touchBtn {
+    min-width: 68px !important;
+    padding: 12px !important;
+    font-size: 14px !important;
+  }
+}
+@media (orientation: landscape) {
+  #moonAdventure { max-height: calc(100dvh - 145px); }
+  #adventure h2 { margin: 3px 0 6px; }
+  #touchControls { margin: 6px auto !important; }
+}
+</style>
+
+
+
+
+
+<style id="moon-premium-upgrade">
+/* MOON ONE PREMIUM UI */
+button, .moonMenuBtn, .touchBtn {
+  border-radius: 17px !important;
+  transition: transform .15s, box-shadow .15s;
+}
+button:active, .moonMenuBtn:active, .touchBtn:active {
+  transform: scale(.95);
+}
+#moonSettings {
+  border-radius: 22px !important;
+  padding: 14px !important;
+}
+#moonSettings h2, #moonSettings h3 {
+  color: #8feaff;
+  border-bottom: 2px solid #765cff;
+  padding-bottom: 9px;
+}
+.moonSettingCategory {
+  background: linear-gradient(145deg,#111d3d,#17112f);
+  border: 1px solid #6c70c9;
+  border-radius: 19px;
+  padding: 15px;
+  margin: 13px 0;
+  color: #e4faff;
+  box-shadow: 0 0 15px #273c7544;
+}
+.moonSettingCategory h3 {
+  margin-top: 0;
+  letter-spacing: 2px;
+}
+#moonOrientationButton {
+  display:block !important;
+  width:100% !important;
+  min-height:65px !important;
+  margin:12px 0 !important;
+  font-size:19px !important;
+  border:3px solid #8feaff !important;
+  background:#1b315c !important;
+  color:white !important;
+  border-radius:18px !important;
+}
+#moonAudioTools {
+  position:static !important;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  width:auto !important;
+  margin:10px 0 !important;
+  padding:12px !important;
+  border-radius:18px !important;
+}
+#moonAudioTools button {
+  width:100%;
+  min-height:55px;
+  border-radius:16px !important;
+}
+#moonSuitPicker {
+  border-radius:20px !important;
+}
+#moonAdventure, #adventure canvas {
+  border-radius:20px !important;
+  overflow:hidden;
+}
+.touchBtn {
+  min-width:65px !important;
+  min-height:65px !important;
+  border-radius:20px !important;
+}
+@media (max-width:600px) {
+  #moonSettings button {
+    max-width:100%;
+  }
+  .moonSettingCategory {
+    padding:12px;
+  }
+}
+</style>
+
+
+<style id="moon-endless-style">
+#moonSettings {
+  border-radius:20px;
+  padding:14px;
+}
+.moonSettingCategory {
+  background:linear-gradient(140deg,#101d3c,#21133c);
+  border:1px solid #78cfff;
+  border-radius:18px;
+  padding:15px;
+  margin:12px 0;
+  color:#e7f8ff;
+}
+.moonSettingCategory h3 {
+  color:#8eeaff;
+  border-bottom:2px solid #795bff;
+  padding-bottom:9px;
+}
+.moonSettingCategory button {
+  border-radius:16px !important;
+  min-height:54px;
+}
+#moonOrientationButton {
+  width:100% !important;
+  min-height:65px !important;
+  font-size:19px !important;
+}
+#moonAdventure canvas {
+  width:100%;
+  height:auto;
+  max-width:100%;
+  border-radius:18px;
+}
+.moonSettingCategory input[type=range] {
+  width:100%;
+}
+</style>
+
+</head>
+
+<body>
+<div id="moonLoading">
+ <div class="loader-content">
+  <h1>MOON ONE</h1>
+  <p>INITIALIZING GALAXY...</p>
+  <div class="load-track"><div id="moonLoadBar"></div></div>
+  <span id="moonLoadPercent">0%</span>
+  <img src="moon-logo.png" alt="MOON ONE" style="display:block;width:min(240px,70vw);height:auto;margin:0 auto 18px;object-fit:contain;">
+  <p>MOON ONE</p>
+ </div>
+</div>
+
+<header><img src="moon-logo.png" alt="MOON ONE" style="display:block;width:min(240px,70vw);height:auto;margin:0 auto 18px;object-fit:contain;"><div class="logo">MOON ONE</div><p>YOUR PIXEL GALAXY</p></header>
+<nav>
+<button onclick="show('home')">HOME</button>
+<button onclick="show('adventure')">GAMES</button>
+<button onclick="show('music')">MUSIC</button>
+<button onclick="show('ai')">MOON AI</button>
+</nav>
+
+<section id="home" class="active">
+<style>
+#home{position:relative;max-width:1100px;min-height:580px;margin:15px auto;padding:25px;overflow:hidden;background:radial-gradient(ellipse at 75% 35%,#263d78,#101936 45%,#050817 80%);border:1px solid #536b9a;border-radius:22px}
+#saturn{position:absolute;width:300px;height:300px;right:7%;top:90px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bd,#d7a45e 40%,#95603f 75%);box-shadow:0 0 55px #e9b86c88}
+#saturn:before{content:"";position:absolute;width:430px;height:90px;left:-65px;top:105px;border:18px solid #d6bd91;border-radius:50%;transform:rotate(-17deg)}
+#menuContent{position:relative;z-index:2;text-align:left;padding:30px 4%}
+#menuContent h1{font-size:clamp(32px,6vw,58px);letter-spacing:4px;color:#e8f5ff;text-shadow:0 0 18px #42cfff}
+.moonMenuBtn{display:block;width:220px;max-width:80%;margin:13px 0;padding:15px;border-radius:12px;border:1px solid #75eaff;background:linear-gradient(100deg,#123b70,#17224a);color:white;font-size:17px;font-weight:bold}
+#moonStory,#moonSettings{display:none;position:relative;z-index:3;margin:18px auto;padding:20px;max-width:650px;background:#08132bea;border:1px solid #55dfff;border-radius:16px;text-align:left;color:white}
+#moonSettings select{margin:8px;padding:8px;background:#172d59;color:white}
+#moonSettings input{width:100%}
+@media(max-width:600px){#saturn{width:210px;height:210px;right:-60px;top:120px;opacity:.7}#menuContent{padding:20px 2%}}
+</style>
+<div id="saturn"></div>
+<div id="menuContent">
+<h1>MOON ONE</h1>
+<h2>THE LAST SIGNAL</h2>
+<p>A PIXEL SPACE ADVENTURE</p>
+<button class="moonMenuBtn" onclick="show('adventure')">PLAY</button>
+<button class="moonMenuBtn" onclick="moonPlayIntro()">STORY</button>
+<button class="moonMenuBtn" onclick="moonToggle('moonSettings')">SETTINGS</button>
+<div id="moonStory">
+<h2>THE LAST SIGNAL</h2>
+<p>THE ASTRONAUT travels across distant worlds to find energy for Earth.</p>
+<p>THE SHADOW stands in his way, but his true purpose is hidden.</p>
+<p>THE CORE is alive. It knows the truth about Earth's energy supply.</p>
+<p>After 80 years, the final signal reveals a secret that changes everything.</p>
+<p>The Shadow makes one final choice to protect the astronaut and Earth.</p>
+<button class="moonMenuBtn" onclick="moonToggle('moonStory')">CLOSE</button>
+</div>
+<div id="moonSettings">
+<h2>GAME SETTINGS</h2>
+<label>SUIT COLOR</label>
+<select id="adventureSuit"><option value="#e8f5ff">WHITE</option><option value="#269cff">BLUE</option><option value="#ed4242">RED</option><option value="#a45bff">PURPLE</option><option value="#ffc928">GOLD</option><option value="#252a35">BLACK</option></select>
+<label>LASER COLOR</label>
+<select id="adventureLaser"><option value="#55f6ff">CYAN</option><option value="#ff4545">RED</option><option value="#a45bff">PURPLE</option><option value="#ffc928">GOLD</option><option value="#55ff85">GREEN</option></select>
+<label>CRYSTAL COLOR</label>
+<select id="adventureCrystal"><option value="#55f6ff">CYAN</option><option value="#a45bff">PURPLE</option><option value="#ffc928">GOLD</option><option value="#55ff85">GREEN</option></select>
+<label>GAME SOUND</label>
+<input id="adventureSound" type="range" min="0" max="100" value="70">
+<button class="moonMenuBtn" onclick="moonSaveSettings()">SAVE SETTINGS</button>
+<button class="moonMenuBtn" onclick="moonToggle('moonSettings')">CLOSE</button>
+</div>
+</div>
+</section>
+
+<section id="games">
+<h2>SPACE RUNNER</h2>
+<div class="stats"><span>SCORE: <b id="score">0</b></span><span>BEST: <b id="best">0</b></span><span>SPEED: <b id="speed">1x</b></span></div>
+<canvas id="game" width="800" height="340" style="width:100%;height:auto"></canvas>
+<p>ASTRONAUT SUIT COLOR:
+<select id="suitColor" onchange="changeSuit(this.value)">
+<option value="#e8f5ff">WHITE</option>
+<option value="#269cff">BLUE</option>
+<option value="#ed4242">RED</option>
+<option value="#a45bff">PURPLE</option>
+<option value="#ffc928">GOLD</option>
+<option value="#252a35">BLACK</option>
+</select></p>
+<p><button onclick="start()">START / RESTART</button> <button onclick="jump()">JUMP</button></p>
+<p>Tap the game to jump. Avoid the asteroids!</p>
+<p>
+<button onclick="fireLaser()">🔵 FIRE LASER</button>
+<label>LASER COLOR:
+<select id="laserColor" onchange="changeLaserColor(this.value)">
+<option value="#8afaff">ICE BLUE</option>
+<option value="#b44dff">PURPLE</option>
+<option value="#ff3c65">RED</option>
+<option value="#55ff99">GREEN</option>
+<option value="#ffc928">GOLD</option>
+<option value="#ffffff">WHITE</option>
+</select></label>
+
+</p>
+</section>
+<section id="music">
+<h2>SPACE MUSIC</h2>
+<div class="card"><div style="font-size:55px">🎧</div><h3>CORNFIELD CHASE</h3>
+
+<audio id="moonMusic" loop preload="auto">
+<source src="static/my-song.m4a" type="audio/mp4">
+</audio>
+<div style="padding:12px;margin:12px 0;background:#111b35;border:1px solid #536b9a;border-radius:12px;color:white">
+<h3>MOON ONE - SOUND SETTINGS</h3>
+<label>Music Volume</label>
+<input id="musicVolume" type="range" min="0" max="100" value="60" style="width:100%">
+<label>Game Effects</label>
+<input id="sfxVolume" type="range" min="0" max="100" value="70" style="width:100%">
+</div>
+
+</div>
+</section>
+<section id="ai">
+<h2>MOON AI</h2>
+<div id="chat"><div class="msg">MOON AI: Hello! Welcome to MOON ONE!</div></div>
+<input id="question" placeholder="Type a message..." onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">SEND</button>
+<p>AI demo mode</p>
+</section>
+<script>
+function show(id){
+ document.querySelectorAll('section').forEach(x=>{
+   x.classList.remove('active');
+   x.style.display='';
+ });
+ const page=document.getElementById(id);
+ if(!page)return;
+ page.classList.add('active');
+ if(id==='games') requestAnimationFrame(resizeMoonCanvas);
+ if(id==='adventure') page.style.display='block';
+}
+
+function send(){
+ const q=document.getElementById('question');
+ const v=q.value.trim();
+ if(!v)return;
+
+ const c=document.getElementById('chat');
+ const fa=/[؀-ۿ]/.test(v);
+ const t=v.toLowerCase()
+   .replace(/[؟?!.,،؛]/g,' ')
+   .replace(/\s+/g,' ')
+   .trim();
+
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const has=(a)=>a.some(x=>t.includes(x));
+ let a="";
+ const prev=window.moonLastQuestion||"";
+
+ if(has(["سلام","درود","hello","hi ","hey"])){
+  a=fa?pick(["سلام! 🚀 چه موضوعی رو بررسی کنیم؟","خوش اومدی به MOON ONE! امروز چه خبر؟","سلام! آماده‌ام درباره هر موضوعی که بلدم صحبت کنیم."]):"Hello, space explorer! What shall we talk about?";
+ }
+ else if(has(["خوبی","چطوری","حالت چطوره","how are you"])){
+  a=fa?"من آماده‌ام کمکت کنم! تو چطوری؟ 😊":"I'm ready to help. How are you?";
+ }
+ else if(has(["خداحافظ","فعلا","بای","goodbye","bye"])){
+  a=fa?"فعلاً! تا دیدار بعد، فضانورد! 🌙":"See you next time, space explorer!";
+ }
+ else if(has(["ممنون","مرسی","تشکر","thanks"])){
+  a=fa?"خواهش می‌کنم! هر سؤال دیگه‌ای داشتی بپرس.":"You're welcome!";
+ }
+ else if(has(["بازی","گیم","game","امتیاز","رکورد"])){
+  a=fa?"بخش SPACE RUNNER رو باز کن و رکوردت رو امتحان کن! اگر ایده‌ای برای مرحله جدید داری بگو تا بررسی کنیم. 🎮":"Try SPACE RUNNER! What feature should we add next?";
+ }
+ else if(has(["فضا","سیاره","زحل","ماه","ستاره","مریخ","زمین","فضانورد","space","planet","saturn","moon"])){
+  a=fa?"موضوع فضایی جالبیه! 🌌 منظورت کدوم بخشه؟ سیاره‌ها، منظومه شمسی، ستاره‌ها یا سفرهای فضایی؟":"Space is fascinating! Are you interested in planets, stars, or space exploration?";
+ }
+ else if(has(["آهنگ","موسیقی","song","music"])){
+  a=fa?"بخش MUSIC سایت رو باز کن. دوست داری قابلیت پخش تصادفی یا فهرست آهنگ‌ها رو هم اضافه کنیم؟ 🎵":"Open the MUSIC section. Would a playlist feature be useful?";
+ }
+ else if(has(["کد","برنامه نویسی","برنامه‌نویسی","پایتون","python","فلَسک","flask","سایت","website","html","css","javascript"])){
+  a=fa?"می‌تونم در فهم کد و پیدا کردن خطاها کمک کنم. اسم زبان برنامه‌نویسی یا بخشی که مشکل داره رو بگو تا دقیق‌تر راهنمایی کنم. 💻":"I can help explain code and debug it. Which language or part are you working on?";
+ }
+ else if(has(["ناراحتم","ناراحت","غمگین","خسته","حوصله ندارم"])){
+  a=fa?"متأسفم که روزت سخت شده. اگر دوست داری، بگو چی شده؛ می‌تونیم درباره‌اش صحبت کنیم.":"Sorry things feel difficult. If you'd like, tell me what's going on.";
+ }
+ else if(has(["اسمت چیه","کی هستی","تو کی هستی","who are you"])){
+  a=fa?"من MOON AI هستم؛ دستیار گفت‌وگویی سایت MOON ONE. هنوز یک مدل واقعی هوش مصنوعی نیستم، اما می‌تونم به موضوعات مختلف واکنش نشون بدم. 🤖":"I'm MOON AI, the chat assistant inside MOON ONE.";
+ }
+ else if(has(["جوک","شوخی","joke"])){
+  a=fa?"چرا فضانورد‌ها از کامپیوتر خوششون میاد؟ چون همیشه دنبال فضای بیشترن! 😂":"Why did the astronaut bring a computer? To explore more space!";
+ }
+ else if(has(["کمک","راهنمایی","help"])){
+  a=fa?"حتماً! سؤالت رو واضح‌تر بنویس؛ مثلاً درباره سایت، بازی، موسیقی یا فضا.":"Sure! Tell me whether you need help with the website, game, music, or space.";
+ }
+ else if(has(["چرا","دلیلش","why"])){
+  a=fa?"برای جواب دقیق‌تر باید بدونم درباره چی می‌پرسی. موضوع یا جمله قبلی رو کمی بیشتر توضیح بده.":"I need a little more context to explain why. What are you referring to?";
+ }
+ else if(has(["بیشتر بگو","ادامه بده","مثال بزن","more","continue"])){
+  a=fa?(prev?"منظورت ادامه موضوع قبلیه. یک بخش مشخصش رو انتخاب کن تا بیشتر بازش کنیم.":"حتماً! موضوع رو مشخص کن تا بیشتر توضیح بدم."):"Sure! Which part would you like me to expand on?";
+ }
+ else if(v.length<15){
+  a=fa?pick(["جالبه! کمی بیشتر توضیح می‌دی؟","منظورت رو بیشتر باز می‌کنی؟","می‌تونی یک مثال هم بزنی؟"]):"Interesting! Can you tell me a little more?";
+ }
+ else{
+  a=fa?pick(["متوجه موضوع شدم؛ می‌تونی بگی دقیقاً چه چیزی برات مهم‌تره؟","بیایم مرحله‌به‌مرحله بررسیش کنیم. از کدوم بخش شروع کنیم؟","برای اینکه جواب دقیق‌تری بدم، یک مثال از چیزی که منظورت هست بزن."]):"Let's explore that. Could you give me a specific example?";
+ }
+
+ window.moonLastQuestion=v;
+ c.innerHTML+='<div class="msg">YOU: '+safe(v)+'</div><div class="msg">MOON AI: '+safe(a)+'</div>';
+ q.value='';
+ c.scrollTop=c.scrollHeight;
+}
+function safe(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+// MOON ONE AUDIO SYSTEM
+const moonMusic = document.getElementById('moonMusic');
+const musicSlider = document.getElementById('musicVolume');
+const sfxSlider = document.getElementById('sfxVolume');
+let moonAudioCtx = null;
+
+musicSlider.value = localStorage.getItem('moonMusicVolume') || 60;
+sfxSlider.value = localStorage.getItem('moonSfxVolume') || 70;
+moonMusic.volume = Number(musicSlider.value) / 100;
+
+musicSlider.addEventListener('input', () => {
+ moonMusic.volume = Number(musicSlider.value) / 100;
+ localStorage.setItem('moonMusicVolume', musicSlider.value);
+});
+sfxSlider.addEventListener('input', () => {
+ localStorage.setItem('moonSfxVolume', sfxSlider.value);
+});
+
+function ensureMoonAudio(){
+ if(!moonAudioCtx){
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if(AudioContextClass) moonAudioCtx = new AudioContextClass();
+ }
+ if(moonAudioCtx && moonAudioCtx.state === 'suspended'){
+  moonAudioCtx.resume();
+ }
+}
+
+function startMoonMusic(){
+ moonMusic.play().catch(()=>{});
+}
+
+function playMoonSfx(type){
+ ensureMoonAudio();
+ if(!moonAudioCtx) return;
+
+ const now = moonAudioCtx.currentTime;
+ const osc = moonAudioCtx.createOscillator();
+ const gain = moonAudioCtx.createGain();
+ const volume = Number(sfxSlider.value) / 100;
+
+ const sounds = {
+  jump: [300, 650, 0.16],
+  step: [115, 80, 0.07],
+  crystal: [720, 1250, 0.24],
+  hit: [180, 55, 0.32]
+ };
+
+ const sound = sounds[type];
+ if(!sound || volume <= 0) return;
+
+ osc.type = type === 'step' || type === 'hit' ? 'triangle' : 'sine';
+ osc.frequency.setValueAtTime(sound[0], now);
+ osc.frequency.exponentialRampToValueAtTime(sound[1], now + sound[2]);
+
+ gain.gain.setValueAtTime(volume * 0.22, now);
+ gain.gain.exponentialRampToValueAtTime(0.001, now + sound[2]);
+
+ osc.connect(gain);
+ gain.connect(moonAudioCtx.destination);
+ osc.start(now);
+ osc.stop(now + sound[2]);
+}
+
+window.addEventListener('load', startMoonMusic);
+document.addEventListener('pointerdown', () => {
+ ensureMoonAudio();
+ startMoonMusic();
+}, {once:true});
+
+setInterval(() => {
+ if(typeof active !== 'undefined' && active &&
+    typeof p !== 'undefined' && p && p.y >= 260){
+  playMoonSfx('step');
+ }
+}, 380);
+
+
+let cv=document.getElementById('game'),ctx=cv.getContext('2d'),p,obs,score,speed,active=false,best=Number(localStorage.moonBest||0),frame=0,suitColor=localStorage.getItem('moonSuitColor')||'#e8f5ff',crystals=[],lasers=[],meteors=[],particles=[],laserColor=localStorage.getItem('moonLaserColor')||'#8afaff';
+document.getElementById('best').textContent=best;
+document.getElementById('suitColor').value=suitColor;
+document.getElementById('laserColor').value=laserColor;
+function changeLaserColor(color){
+ laserColor=color;
+ localStorage.setItem('moonLaserColor',color);
+}
+function changeSuit(color){
+ suitColor=color;
+ localStorage.setItem('moonSuitColor',color);
+}
+
+function fireLaser(){
+ if(!active)return;
+ lasers.push({x:115,y:p.y+27});
+}
+
+let moonLastFrameTime=0;
+const MOON_FRAME_INTERVAL=1000/60;
+
+function resizeMoonCanvas(){
+ const rect=cv.getBoundingClientRect();
+ if(!rect.width) return;
+ const dpr=window.devicePixelRatio||1;
+ const scale=Math.min(4.8,Math.max(1,rect.width*dpr/800));
+ const w=Math.round(800*scale);
+ const h=Math.round(340*scale);
+ if(cv.width!==w || cv.height!==h){
+  cv.width=w;
+  cv.height=h;
+ }
+ ctx.setTransform(scale,0,0,scale,0,0);
+}
+
+window.addEventListener('resize',resizeMoonCanvas);
+
+function reset(){p={x:85,y:260,vy:0};obs=[];crystals=[];lasers=[];meteors=[];particles=[];score=0;speed=5;frame=0}
+function jump(){
+ ensureMoonAudio();
+ startMoonMusic();
+ if(!active){start();return}
+ if(p.y>=260){p.vy=-13;playMoonSfx('jump')}
+}
+function start(){reset();active=true;moonLastFrameTime=0;requestAnimationFrame(loop)}
+
+// MOON_PIXEL_WARSHIPS
+let moonShips=[];
+let moonEnemyShots=[];
+let moonPlayerShots=[];
+let moonWarFX=[];
+let moonWarFrame=0;
+
+function moonSpawnShip(){
+ moonShips.push({
+  x:820,y:45+Math.random()*180,
+  hp:3,v:1.5+Math.random()*1.5,
+  phase:Math.random()*6,dead:false
+ });
+}
+
+function moonShoot(){
+ if(!active)return;
+ moonPlayerShots.push({x:115,y:p.y+12});
+}
+
+function moonExplosion(x,y){
+ for(let i=0;i<18;i++){
+  moonWarFX.push({
+   x,y,vx:(Math.random()-.5)*6,
+   vy:(Math.random()-.5)*6,life:24
+  });
+ }
+}
+
+function moonDrawWarships(){
+ moonWarFrame++;
+
+ if(moonWarFrame%115===0)moonSpawnShip();
+
+ // Player laser
+ if(moonWarFrame%24===0 && active)moonShoot();
+
+ moonPlayerShots.forEach(b=>{
+  b.x+=10;
+  ctx.fillStyle=laserColor||"#8afaff";
+  ctx.fillRect(b.x,b.y,14,4);
+ });
+
+ moonShips.forEach(e=>{
+  e.x-=e.v;
+  e.y+=Math.sin(moonWarFrame/15+e.phase)*1.2;
+
+  // Pixel enemy fighter
+  ctx.fillStyle="#a82055";
+  ctx.fillRect(e.x-20,e.y-7,35,15);
+  ctx.fillRect(e.x-8,e.y-15,20,8);
+  ctx.fillRect(e.x-25,e.y+3,12,6);
+  ctx.fillRect(e.x+10,e.y+3,12,6);
+  ctx.fillStyle="#ffb5d0";
+  ctx.fillRect(e.x-5,e.y-6,8,4);
+
+  // Enemy laser toward player
+  if(moonWarFrame%95===0){
+   moonEnemyShots.push({x:e.x-15,y:e.y+5});
+  }
+ });
+
+ moonEnemyShots.forEach(b=>{
+  b.x-=5;
+  ctx.fillStyle="#ff477b";
+  ctx.fillRect(b.x,b.y,10,5);
+ });
+
+ // Player shots hit enemy ships
+ moonPlayerShots.forEach(b=>{
+  moonShips.forEach(e=>{
+   if(!e.dead && Math.abs(b.x-e.x)<22 &&
+      Math.abs(b.y-e.y)<20){
+    b.dead=true;
+    e.hp--;
+    if(e.hp<=0){
+     e.dead=true;
+     score+=20;
+     moonExplosion(e.x,e.y);
+    }
+   }
+  });
+ });
+
+ // Enemy shots hit player
+ moonEnemyShots.forEach(b=>{
+  if(!b.dead && Math.abs(b.x-100)<17 &&
+     Math.abs(b.y-(p.y+15))<22){
+   b.dead=true;
+   hp--;
+   if(hp<=0)active=false;
+  }
+ });
+
+ moonWarFX.forEach(a=>{
+  a.x+=a.vx;a.y+=a.vy;a.life--;
+  ctx.fillStyle="#8afaff";
+  ctx.fillRect(a.x,a.y,4,4);
+ });
+
+ moonShips=moonShips.filter(e=>!e.dead&&e.x>-40);
+ moonPlayerShots=moonPlayerShots.filter(b=>!b.dead&&b.x<830);
+ moonEnemyShots=moonEnemyShots.filter(b=>!b.dead&&b.x>-20);
+ moonWarFX=moonWarFX.filter(a=>a.life>0);
+}
+
+function loop(timestamp=0){
+if(!active)return;
+if(timestamp && timestamp-moonLastFrameTime<MOON_FRAME_INTERVAL){
+ requestAnimationFrame(loop);
+ return;
+}
+if(timestamp) moonLastFrameTime=timestamp;
+frame++;
+// Deep space background
+ctx.fillStyle='#050923';
+ctx.fillRect(0,0,800,340);
+
+// Pixel stars
+for(let i=0;i<90;i++){
+  let sx=(i*137+frame*(i%3+1)*.18)%800;
+  let sy=(i*67)%245;
+  ctx.fillStyle=(i%4===0)?'#d8f8ff':'#8cbcff';
+  let twinkle=(frame+i*7)%45<22?3:2;
+  ctx.fillRect(sx,sy,twinkle,twinkle);
+}
+
+// Distant blue pixel Saturn
+ctx.fillStyle='#b8edff';
+ctx.fillRect(635,66,72,5);
+ctx.fillRect(620,78,100,5);
+ctx.fillRect(635,90,72,5);
+ctx.fillStyle='#70bce5';
+ctx.fillRect(650,48,42,60);
+ctx.fillStyle='#d5f7ff';
+ctx.fillRect(657,48,28,8);
+ctx.fillStyle='#4b91c5';
+ctx.fillRect(650,88,42,12);
+
+
+// PIXEL GALAXY NEBULA
+ctx.fillStyle='#171044';
+ctx.fillRect(300,90,150,12);
+ctx.fillRect(280,102,190,12);
+ctx.fillRect(320,114,125,10);
+ctx.fillStyle='#39206c';
+ctx.fillRect(330,80,90,10);
+ctx.fillRect(290,126,150,8);
+ctx.fillStyle='#713b9c';
+ctx.fillRect(355,95,55,8);
+ctx.fillRect(315,110,35,7);
+
+// DISTANT PURPLE PIXEL PLANET
+ctx.fillStyle='#633caa';
+ctx.fillRect(440,145,48,8);
+ctx.fillRect(430,153,68,24);
+ctx.fillRect(440,177,48,8);
+ctx.fillStyle='#b48aff';
+ctx.fillRect(445,153,20,8);
+ctx.fillStyle='#39236d';
+ctx.fillRect(470,165,18,8);
+
+// RINGED GOLD PLANET
+ctx.fillStyle='#f0c77b';
+ctx.fillRect(535,215,48,24);
+ctx.fillRect(543,207,32,8);
+ctx.fillStyle='#fff0b0';
+ctx.fillRect(525,220,68,5);
+ctx.fillRect(530,230,60,5);
+ctx.fillStyle='#a66e42';
+ctx.fillRect(548,225,20,8);
+
+// SMALL BLUE PLANET
+ctx.fillStyle='#287ac2';
+ctx.fillRect(230,185,32,24);
+ctx.fillRect(238,177,16,8);
+ctx.fillStyle='#80e5ff';
+ctx.fillRect(238,190,12,8);
+ctx.fillStyle='#174477';
+ctx.fillRect(250,201,12,8);
+
+// DISTANT PIXEL MOONS
+ctx.fillStyle='#d5e5ff';
+ctx.fillRect(510,130,9,9);
+ctx.fillRect(190,115,7,7);
+ctx.fillStyle='#a78bfa';
+ctx.fillRect(600,170,8,8);
+
+// Pixel horizon
+ctx.fillStyle='#24204e';
+ctx.fillRect(0,302,800,38);
+ctx.fillStyle='#514a91';
+ctx.fillRect(0,302,800,5);
+for(let x=0;x<800;x+=32){
+  ctx.fillStyle='#34336d';
+  ctx.fillRect(x,316,16,4);
+}
+p.vy+=.65;p.y+=p.vy;if(p.y>260){p.y=260;p.vy=0}
+if(frame%Math.max(35,Math.floor(95-speed*5))===0)obs.push({x:820});
+// PURPLE BONUS CRYSTALS
+if(frame%190===0)crystals.push({x:820,y:215+Math.random()*45});
+crystals.forEach(c=>{
+ c.x-=speed;
+ ctx.fillStyle='#b44dff';
+ ctx.beginPath();
+ ctx.moveTo(c.x,c.y-13);
+ ctx.lineTo(c.x+11,c.y);
+ ctx.lineTo(c.x,c.y+13);
+ ctx.lineTo(c.x-11,c.y);
+ ctx.closePath();
+ ctx.fill();
+ ctx.fillStyle='#f0caff';
+ ctx.fillRect(c.x-2,c.y-7,4,10);
+});
+obs.forEach(o=>{o.x-=speed;
+// Pixel asteroid
+ctx.fillStyle='#604d9e';
+ctx.fillRect(o.x-15,267,30,30);
+ctx.fillStyle='#a68aff';
+ctx.fillRect(o.x-10,262,20,8);
+ctx.fillRect(o.x-20,275,40,12);
+ctx.fillStyle='#d5c5ff';
+ctx.fillRect(o.x-7,270,7,6);
+ctx.fillStyle='#392d70';
+ctx.fillRect(o.x+8,284,8,7);if(!o.p&&o.x<85){o.p=true;score++;speed=Math.min(12,5+score*.16)}});
+// MOON ONE PIXEL ASTRONAUT
+let ax=85, ay=p.y;
+let leg= Math.floor(frame/8)%2;
+
+// Oxygen backpack
+ctx.fillStyle='#ff9f43';
+ctx.fillRect(ax-7,ay+19,9,22);
+ctx.fillStyle='#ffe0a3';
+ctx.fillRect(ax-5,ay+23,4,5);
+
+// Space suit body
+ctx.fillStyle=suitColor;
+ctx.fillRect(ax+5,ay+20,25,23);
+ctx.fillStyle='#5bdcff';
+ctx.fillRect(ax+12,ay+27,11,9);
+
+// Helmet
+ctx.fillStyle='#f4f8ff';
+ctx.fillRect(ax+6,ay+1,25,22);
+ctx.fillStyle='#172c55';
+ctx.fillRect(ax+9,ay+4,19,15);
+ctx.fillStyle='#62dfff';
+ctx.fillRect(ax+12,ay+7,13,9);
+ctx.fillStyle='#ffffff';
+ctx.fillRect(ax+14,ay+8,4,3);
+
+// Arms
+ctx.fillStyle='#d9edff';
+ctx.fillRect(ax+1,ay+23,7,15);
+ctx.fillRect(ax+27,ay+23,7,15);
+
+// Boots
+ctx.fillStyle='#a68aff';
+ctx.fillRect(ax+7,ay+42,10,6);
+ctx.fillRect(ax+20,ay+42,10,6);
+ctx.fillStyle='#ffffff';
+ctx.fillRect(ax+8+(leg?2:0),ay+47,9,2);
+ctx.fillRect(ax+20+(leg?0:2),ay+47,9,2);
+for(let o of obs){if(o.x<120&&o.x>60&&p.y+48>265){playMoonSfx('hit');active=false;best=Math.max(best,score);localStorage.moonBest=best;document.getElementById('best').textContent=best;ctx.fillStyle='white';ctx.font='30px Arial';ctx.textAlign='center';ctx.fillText('GAME OVER',400,160);return}}
+obs=obs.filter(o=>o.x>-40);
+
+
+// SMALL FALLING SPACE METEORS
+if(frame%95===0){
+ meteors.push({x:100+Math.random()*650,y:-20,v:2+Math.random()*2});
+}
+meteors.forEach(m=>{
+ m.y+=m.v;
+ ctx.fillStyle='#ff9b55';
+ ctx.fillRect(m.x,m.y,12,12);
+ ctx.fillStyle='#ffe0a0';
+ ctx.fillRect(m.x+3,m.y+3,5,5);
+});
+meteors=meteors.filter(m=>m.y<360);
+
+// LASER BEAMS
+lasers.forEach(l=>{
+ l.x+=12;
+ ctx.fillStyle='#111';
+ ctx.fillRect(l.x,l.y-4,25,10);
+ ctx.fillStyle=laserColor;
+ ctx.fillRect(l.x,l.y,25,3);
+});
+lasers=lasers.filter(l=>l.x<820);
+
+// LASER HITS METEORS
+lasers.forEach(l=>{
+ meteors=meteors.filter(m=>{
+  if(Math.abs(l.x-m.x)<22&&Math.abs(l.y-m.y)<20){
+   for(let i=0;i<7;i++)
+    particles.push({x:m.x,y:m.y,vx:Math.random()*5-2.5,vy:Math.random()*-5});
+   score+=3;
+   l.x=900;
+   return false;
+  }
+  return true;
+ });
+});
+
+// PIXEL EXPLOSION PARTICLES
+particles.forEach(a=>{
+ a.x+=a.vx;a.y+=a.vy;a.vy+=.2;
+ ctx.fillStyle='#ffb85c';
+ ctx.fillRect(a.x,a.y,4,4);
+});
+particles=particles.filter(a=>a.y<360);
+
+// COLLECT PURPLE CRYSTALS
+crystals.forEach(c=>{
+ if(Math.abs(c.x-100)<25 && Math.abs(c.y-(p.y+25))<38){
+  c.taken=true;
+  playMoonSfx('crystal');
+  score+=10;
+  speed=Math.min(12,speed+0.7);
+ }
+});
+crystals=crystals.filter(c=>!c.taken&&c.x>-30);
+document.getElementById('score').textContent=score;document.getElementById('speed').textContent=(speed/5).toFixed(1)+'x';
+requestAnimationFrame(loop)
+}
+cv.addEventListener('pointerdown',jump);
+document.getElementById('game').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();jump()}
+moonDrawWarships();
+});
+reset();
+
+(function(){
+ const overlay=document.getElementById('moonLoading');
+ const bar=document.getElementById('moonLoadBar');
+ const percent=document.getElementById('moonLoadPercent');
+ let progress=0;
+
+ const ticker=setInterval(()=>{
+  progress=Math.min(90,progress+5);
+  bar.style.width=progress+'%';
+  percent.textContent=progress+'%';
+ },45);
+
+ window.addEventListener('load',()=>{
+  clearInterval(ticker);
+  bar.style.width='100%';
+  percent.textContent='100%';
+  setTimeout(()=>{
+   overlay.classList.add('moon-hidden');
+   setTimeout(()=>overlay.remove(),700);
+  },350);
+ },{once:true});
+})();
+
+</script>
+
+
+<section id="moonStageMenu" style="display:none!important"></section>
+<style>
+.moonStage{
+min-height:90px;background:#102b50;color:white;
+border:2px solid #398acb;border-radius:12px;
+font-size:18px;font-weight:bold;touch-action:manipulation
+}
+.moonStage:active{background:#087da8}
+</style>
+<script>
+function moonChooseStage(name){
+ localStorage.setItem('moonSelectedStage',name);
+ document.getElementById('moonStageMenu').style.display='none';
+ show('adventure');
+ if(typeof window.moonStartStage==='function'){
+   window.moonStartStage(name);
+ }else{
+   alert(name+' selected. Stage engine connection is next.');
+ }
+}
+function moonOpenStages(){
+ document.getElementById('moonStageMenu').style.display='block';
+ document.getElementById('adventure').style.display='none';
+ window.scrollTo(0,0);
+}
+</script>
+
+
+<button onclick="moonOpenStages()" style="
+display:block;width:90%;max-width:420px;margin:12px auto;
+padding:16px;background:#123d70;color:white;
+border:2px solid #55dfff;border-radius:12px;
+font-size:20px;font-weight:bold">
+🪐 STAGES - SELECT PLANET
+</button>
+<button onclick="moonShowStoryMenu()" style="display:block;margin:12px auto;padding:16px;background:#123d70;color:white;border:2px solid #55dfff;border-radius:12px;font-size:20px">🚀 STORY CAMPAIGN</button>
+
+<div id="moonCampaignControls" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px">
+ <button onclick="moonManualSave()">SAVE GAME</button>
+ <button onclick="moonContinueGame()">CONTINUE</button>
+ <button onclick="moonNewCampaign()">NEW STORY</button>
+</div>
+
+
+<div id="moonStoryStart" style="text-align:center;margin:12px">
+ <button onclick="moonNewCampaign()"
+ style="padding:13px 22px;background:#173d79;color:white;
+ border:2px solid #72baff;border-radius:10px;font-weight:bold">
+ 🚀 START STORY CINEMATIC
+ </button>
+</div>
+
+<section id="adventure" style="display:none;width:100%;max-width:1600px;margin:auto;padding:8px">
+<h2>MOON ONE: THE LAST SIGNAL</h2>
+<canvas id="moonAdventure" style="width:100%;height:auto;display:block;background:#070b20;image-rendering:pixelated;touch-action:pan-y"></canvas>
+<div id="moonSuitPicker" style="margin:12px auto;padding:12px;max-width:500px;background:#171333;border:1px solid #9870d1;border-radius:12px;color:white;text-align:center">
+  <label for="moonSuitColor">ASTRONAUT SUIT COLOR</label>
+  <input id="moonSuitColor" type="color" value="#e9f2ff" style="width:65px;height:38px;vertical-align:middle;margin-left:12px">
+</div>
+<script>
+(function(){
+ const picker=document.getElementById('moonSuitColor');
+ if(!picker)return;
+ picker.value=localStorage.getItem('moonSuitColor')||'#e9f2ff';
+ picker.addEventListener('input',function(){
+   localStorage.setItem('moonSuitColor',picker.value);
+ });
+})();
+</script>
+
+
+<div id="moonDisplaySettings" style="
+background:#101a35;border:1px solid #536eaa;
+border-radius:14px;padding:12px;margin:12px auto;
+max-width:600px;color:white;font-family:monospace">
+ <label for="moonZoom">GAME ZOOM</label>
+ <input id="moonZoom" type="range" min="80" max="150"
+ value="100" step="5" style="width:100%">
+ <div style="display:flex;justify-content:space-between;gap:8px">
+  <span id="moonZoomValue">100%</span>
+  <button id="moonFullscreen" type="button"
+   style="border:1px solid #65dfff;background:#173d79;
+   color:white;border-radius:30px;padding:9px 16px">
+   FULL SCREEN
+  </button>
+ </div>
+</div>
+
+
+<div id="touchControls" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px auto;max-width:600px">
+<button class="touchBtn" data-key="ArrowLeft">LEFT</button>
+<button class="touchBtn" data-key="ArrowRight">RIGHT</button>
+<button class="touchBtn" data-key="Space">JUMP</button>
+<button class="touchBtn" id="laserTouch">LASER</button>
+</div>
+<p style="color:white">MOVE: LEFT / RIGHT | JUMP | LASER</p>
+<style>
+.touchBtn{
+background:#172d59;color:white;border:2px solid #65dfff;
+border-radius:12px;padding:17px 20px;font-weight:bold;
+font-size:16px;touch-action:none;min-width:75px;
+}
+.touchBtn:active{background:#087da8}
+</style>
+
+<button onclick="location.reload()">BACK TO MENU</button>
+</section>
+<script src="game/game-engine.js"></script>
+
+
+<script>
+function moonToggle(id){
+ const box=document.getElementById(id);
+ if(box)box.style.display=box.style.display==='block'?'none':'block';
+}
+function moonSaveSettings(){
+ ['adventureSuit','adventureLaser','adventureCrystal','adventureSound'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)localStorage.setItem('moon_'+id,el.value);
+ });
+ alert('SETTINGS SAVED');
+}
+document.addEventListener('DOMContentLoaded',()=>{
+ ['adventureSuit','adventureLaser','adventureCrystal','adventureSound'].forEach(id=>{
+  const el=document.getElementById(id);
+  const value=localStorage.getItem('moon_'+id);
+  if(el&&value!==null)el.value=value;
+ });
+});
+</script>
+\n
+<script>
+(function(){
+ const canvas=document.getElementById('moonAdventure');
+ const zoom=document.getElementById('moonZoom');
+ const label=document.getElementById('moonZoomValue');
+ const full=document.getElementById('moonFullscreen');
+
+ if(zoom && canvas){
+   zoom.value=localStorage.getItem('moonZoom') || '100';
+   function applyZoom(){
+     const v=Number(zoom.value);
+     canvas.style.width=v+'%';
+     canvas.style.maxWidth='none';
+     label.textContent=v+'%';
+     localStorage.setItem('moonZoom',String(v));
+   }
+   zoom.addEventListener('input',applyZoom);
+   applyZoom();
+ }
+
+ if(full){
+   full.addEventListener('click',async function(){
+     const target=document.getElementById('adventure');
+     try {
+       if(!document.fullscreenElement && target.requestFullscreen){
+         await target.requestFullscreen();
+       } else if(document.exitFullscreen){
+         await document.exitFullscreen();
+       }
+     } catch(e) {
+       alert('FULL SCREEN IS NOT AVAILABLE ON THIS DEVICE');
+     }
+   });
+ }
+})();
+</script>
+
+<script src="game/cutscenes.js"></script>
+
+<div id="moonCinema" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(1,4,18,.96);color:white;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:monospace">
+ <div style="width:min(560px,95%);border:2px solid #6b8edc;background:#101a35;padding:24px;border-radius:12px">
+  <h2 id="moonCinemaTitle">MOON ONE</h2>
+  <p id="moonCinemaText" style="min-height:55px;line-height:1.7">Mission begins.</p>
+  <button onclick="moonNextSceneLine()" style="padding:10px 24px">NEXT</button>
+ </div>
+</div>
+
+
+<div id="moonRecordOver" style="
+display:none;position:fixed;inset:0;z-index:99998;
+background:rgba(1,4,18,.94);color:white;
+align-items:center;justify-content:center;text-align:center;
+font-family:monospace;padding:20px">
+ <div style="background:#101b38;border:2px solid #65bfff;
+ border-radius:14px;padding:25px;width:min(420px,95%)">
+  <h1 style="color:#ff6677">GAME OVER</h1>
+  <p>YOUR RUN HAS ENDED</p>
+  <p>BEST SCORE: <strong id="moonBestDisplay">0</strong></p>
+  <button onclick="moonRestartRecordRun()"
+   style="padding:13px 28px;background:#176fc2;color:white;
+   border:0;border-radius:9px;font-weight:bold">
+   RESTART
+  </button>
+ </div>
+</div>
+
+
+<style>/* MOON ONE ROUND CONTROLS */
+.touchBtn {
+ background:linear-gradient(145deg,#244b85,#111e43);
+ color:white;
+ border:2px solid #65dfff;
+ border-radius:50%;
+ width:62px;
+ height:62px;
+ min-width:62px;
+ padding:5px;
+ font-size:11px;
+ font-weight:bold;
+ box-shadow:0 3px 12px #0008;
+ touch-action:none;
+}
+.touchBtn:active {
+ background:#087da8;
+ transform:scale(.94);
+}
+</style>
+
+<style id="MOON_ONE_MOBILE_UPGRADE">
+html, body { margin:0; }
+#moonAdventure {
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  max-height:68vh;
+  object-fit:contain;
+  margin:auto;
+  image-rendering:pixelated;
+}
+.touchBtn {
+  min-width:48px !important;
+  min-height:42px !important;
+  padding:7px 12px !important;
+  font-size:14px !important;
+}
+#moonAudioTools {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:8px auto;
+  padding:8px;
+  color:white;
+  font-family:monospace;
+}
+#moonAudioTools button {
+  padding:9px 13px;
+  color:white;
+  background:#17345c;
+  border:2px solid #70dfff;
+  border-radius:8px;
+  font-weight:bold;
+}
+#moonAudioTools input { width:95px; }
+#moonCinema {
+  overflow:auto;
+}
+@media (orientation:landscape) {
+  #moonAdventure { max-height:65vh; }
+}
+</style>
+
+<div id="moonAudioTools">
+  <button id="moonMusicToggle">MUSIC: OFF</button>
+  <label>Music <input id="moonMusicLevel" type="range" min="0" max="100" value="60"></label>
+  <button id="moonFullScreen">FULL SCREEN</button>
+</div>
+
+<script>
+(function(){
+  const music = document.getElementById("moonMusic");
+  const toggle = document.getElementById("moonMusicToggle");
+  const volume = document.getElementById("moonMusicLevel");
+  const full = document.getElementById("moonFullScreen");
+
+  let playing = false;
+
+  if (music) {
+    music.loop = true;
+    music.volume = 0.6;
+    music.pause();
+  }
+
+  toggle.onclick = async function(){
+    if (!music) {
+      toggle.textContent = "MUSIC FILE NOT FOUND";
+      return;
+    }
+    try {
+      if (!playing) {
+        await music.play();
+        playing = true;
+        toggle.textContent = "MUSIC: ON";
+      } else {
+        music.pause();
+        playing = false;
+        toggle.textContent = "MUSIC: OFF";
+      }
+    } catch(e) {
+      toggle.textContent = "TAP TO PLAY";
+    }
+  };
+
+  volume.oninput = function(){
+    if (music) music.volume = Number(volume.value) / 100;
+  };
+
+  full.onclick = async function(){
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape").catch(()=>{});
+        }
+        full.textContent = "EXIT FULL";
+      } else {
+        await document.exitFullscreen();
+        full.textContent = "FULL SCREEN";
+      }
+    } catch(e) {
+      full.textContent = "ROTATE PHONE";
+    }
+  };
+
+  document.addEventListener("fullscreenchange", function(){
+    if (!document.fullscreenElement) full.textContent = "FULL SCREEN";
+  });
+
+  // حذف انتخاب سیاره و منوی مراحل؛ دنیای فعلی حفظ می‌شود
+  document.querySelectorAll("button").forEach(function(b){
+    const t = (b.textContent || "").trim().toLowerCase();
+    if (t.includes("stages - select planet") ||
+        t.includes("select world") ||
+        t.includes("select planet")) {
+      b.style.display = "none";
+    }
+  });
+})();
+</script>
+
+
+<style id="MOON_ORIENTATION_SWITCH">
+#moonOrientationButton {
+ position:fixed;
+ right:12px;
+ bottom:18px;
+ z-index:100000;
+ padding:12px 15px;
+ border:2px solid #78dcff;
+ border-radius:12px;
+ background:#102b52;
+ color:white;
+ font-size:14px;
+ font-weight:bold;
+ box-shadow:0 0 12px #278bce;
+}
+</style>
+
+<button id="moonOrientationButton">↻ ROTATE</button>
+
+<script>
+(function(){
+ const b=document.getElementById('moonOrientationButton');
+ let mode=localStorage.getItem('moonOrientation') || 'landscape';
+
+ function applyMode(){
+   if(window.MoonNative){
+     window.MoonNative.setOrientation(mode);
+   }
+   b.textContent = mode === 'landscape'
+     ? '↕ PORTRAIT'
+     : '↔ LANDSCAPE';
+   localStorage.setItem('moonOrientation',mode);
+ }
+
+ b.addEventListener('click',function(){
+   mode = mode === 'landscape' ? 'portrait' : 'landscape';
+   applyMode();
+ });
+
+ applyMode();
+})();
+</script>
+
+
+<script id="moon-settings-organizer">
+(function(){
+  function organizeMoonSettings(){
+    const settings = document.getElementById('moonSettings');
+    if(!settings || settings.dataset.organized === 'yes') return;
+
+    settings.dataset.organized = 'yes';
+
+    const heading = document.createElement('div');
+    heading.className = 'moonSettingCategory';
+    heading.innerHTML = '<h3>GAME</h3><p>Game preferences and suit appearance.</p>';
+    settings.appendChild(heading);
+
+    const suit = document.getElementById('moonSuitPicker');
+    if(suit){
+      const box = document.createElement('div');
+      box.className = 'moonSettingCategory';
+      box.innerHTML = '<h3>ASTRONAUT</h3>';
+      box.appendChild(suit);
+      settings.appendChild(box);
+    }
+
+    const orientation = document.getElementById('moonOrientationButton');
+    const display = document.createElement('div');
+    display.className = 'moonSettingCategory';
+    display.innerHTML = '<h3>DISPLAY</h3><p>Choose portrait or landscape mode.</p>';
+    if(orientation) display.appendChild(orientation);
+    else {
+      const b = document.createElement('button');
+      b.id = 'moonOrientationButton';
+      b.textContent = '↔ ROTATE SCREEN';
+      b.onclick = function(){
+        const current = localStorage.getItem('moonOrientation') || 'landscape';
+        const next = current === 'landscape' ? 'portrait' : 'landscape';
+        localStorage.setItem('moonOrientation', next);
+        if(window.MoonNative) MoonNative.setOrientation(next);
+        b.textContent = next.toUpperCase() + ' MODE';
+      };
+      display.appendChild(b);
+    }
+    settings.appendChild(display);
+
+    const audio = document.getElementById('moonAudioTools');
+    if(audio){
+      const box = document.createElement('div');
+      box.className = 'moonSettingCategory';
+      box.innerHTML = '<h3>AUDIO</h3><p>Music and sound effects.</p>';
+      box.appendChild(audio);
+      settings.appendChild(box);
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'moonSettingCategory';
+    controls.innerHTML = '<h3>CONTROLS</h3><p>Move, jump and use the laser buttons during gameplay.</p>';
+    settings.appendChild(controls);
+
+    const info = document.createElement('div');
+    info.className = 'moonSettingCategory';
+    info.innerHTML = '<h3>INFORMATION</h3><p>MOON ONE: THE LAST SIGNAL</p><p>Survive every wave. The danger increases as you progress.</p>';
+    settings.appendChild(info);
+  }
+
+  if(document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', organizeMoonSettings);
+  else organizeMoonSettings();
+  setTimeout(organizeMoonSettings, 1000);
+})();
+</script>
+
+
+<script id="moon-display-settings">
+(function(){
+ function organize(){
+   const settings = document.getElementById('moonSettings');
+   if(!settings || settings.dataset.moonReady === '1') return;
+   settings.dataset.moonReady = '1';
+
+   function category(name, description){
+     const box = document.createElement('section');
+     box.className = 'moonSettingCategory';
+     box.innerHTML = '<h3>'+name+'</h3><p>'+description+'</p>';
+     settings.appendChild(box);
+     return box;
+   }
+
+   const display = category('DISPLAY','Screen size, zoom and orientation.');
+   const audio = category('AUDIO','Music and sound effects.');
+   const suit = category('ASTRONAUT','Customize your astronaut.');
+
+   function findText(text){
+     return [...document.querySelectorAll('div,section,label,h2,h3,p')]
+       .find(e => e.children.length < 3 &&
+       (e.textContent || '').trim().toUpperCase() === text);
+   }
+
+   // Move the existing zoom control card, if found.
+   const zoomLabel = findText('GAME ZOOM');
+   if(zoomLabel){
+     let card = zoomLabel;
+     for(let i=0;i<4 && card.parentElement;i++){
+       if(card.parentElement.querySelector('input[type=range]')){
+         card = card.parentElement;
+         break;
+       }
+       card = card.parentElement;
+     }
+     display.appendChild(card);
+   }
+
+   // Move the existing fullscreen control.
+   const full = [...document.querySelectorAll('button')]
+     .find(b => /FULL SCREEN|FULLSCREEN/i.test(b.textContent));
+   if(full && !display.contains(full)){
+     display.appendChild(full);
+   }
+
+   const rotate = document.getElementById('moonOrientationButton');
+   if(rotate) display.appendChild(rotate);
+
+   const picker = document.getElementById('moonSuitPicker');
+   if(picker) suit.appendChild(picker);
+
+   const audioTools = document.getElementById('moonAudioTools');
+   if(audioTools) audio.appendChild(audioTools);
+
+   category('CONTROLS','Use the on-screen buttons to move, jump and fire.');
+   category('INFORMATION','MOON ONE: THE LAST SIGNAL');
+ }
+
+ if(document.readyState === 'loading')
+   document.addEventListener('DOMContentLoaded', organize);
+ else organize();
+
+ setTimeout(organize,1200);
+})();
+</script>
+
+</body></html>

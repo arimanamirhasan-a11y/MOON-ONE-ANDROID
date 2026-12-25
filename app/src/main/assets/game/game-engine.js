@@ -1059,4 +1059,116 @@ update = function(){
   }
 };
 
+
+
+/* MOON ONE TWO SLOT SAVE SYSTEM */
+
+function moonSaveSnapshot(){
+  const data = {
+    savedAt: new Date().toLocaleString(),
+    player: JSON.parse(JSON.stringify(player)),
+    score: score,
+    camera: camera,
+    frame: frame,
+    gameOver: gameOver,
+    finished: finished
+  };
+
+  const arrayNames = [
+    'platforms','crystals','enemies',
+    'hazards','bullets','coins'
+  ];
+
+  for(const name of arrayNames){
+    if(typeof window[name] !== 'undefined'){
+      data[name] = JSON.parse(JSON.stringify(window[name]));
+    }
+  }
+
+  if(typeof crystalsFound !== 'undefined')
+    data.crystalsFound = crystalsFound;
+
+  if(typeof moonWaveNumber !== 'undefined')
+    data.moonWaveNumber = moonWaveNumber;
+
+  if(typeof moonCurrentWorld !== 'undefined')
+    data.moonCurrentWorld = moonCurrentWorld;
+
+  return data;
+}
+
+function moonRestoreSnapshot(data){
+  if(!data || !data.player) return false;
+
+  Object.assign(player, data.player);
+
+  if(typeof data.score === 'number') score = data.score;
+  if(typeof data.camera === 'number') camera = data.camera;
+  if(typeof data.frame === 'number') frame = data.frame;
+
+  gameOver = !!data.gameOver;
+  finished = !!data.finished;
+
+  const names = [
+    'platforms','crystals','enemies',
+    'hazards','bullets','coins'
+  ];
+
+  for(const name of names){
+    if(Array.isArray(data[name])){
+      const target = {
+        platforms: platforms,
+        crystals: crystals,
+        enemies: enemies,
+        hazards: hazards,
+        bullets: bullets,
+        coins: coins
+      }[name];
+
+      if(target) target.splice(0, target.length, ...data[name]);
+    }
+  }
+
+  if(typeof data.crystalsFound === 'number')
+    crystalsFound = data.crystalsFound;
+
+  if(typeof data.moonWaveNumber === 'number')
+    moonWaveNumber = data.moonWaveNumber;
+
+  if(data.moonCurrentWorld)
+    moonCurrentWorld = data.moonCurrentWorld;
+
+  if(typeof invulnerableUntil !== 'undefined')
+    invulnerableUntil = 0;
+
+  return true;
+}
+
+window.moonSaveToSlot = function(slot){
+  try{
+    const data = moonSaveSnapshot();
+    localStorage.setItem(
+      'moonSaveSlot' + slot,
+      JSON.stringify(data)
+    );
+    return true;
+  }catch(error){
+    console.error('Save failed:', error);
+    return false;
+  }
+};
+
+window.moonLoadFromSlot = function(slot){
+  try{
+    const raw = localStorage.getItem('moonSaveSlot' + slot);
+    if(!raw) return false;
+
+    const data = JSON.parse(raw);
+    return moonRestoreSnapshot(data);
+  }catch(error){
+    console.error('Load failed:', error);
+    return false;
+  }
+};
+
 })();
