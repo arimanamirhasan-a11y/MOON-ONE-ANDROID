@@ -1232,23 +1232,7 @@ reset();
 </script>
 
 
-<section id="moonStageMenu" style="
-display:none;max-width:1100px;margin:18px auto;padding:18px;
-background:#071329;border:2px solid #2878c8;border-radius:16px;
-color:white;text-align:center">
-<h2 style="color:#65dfff">SELECT YOUR PLANET</h2>
-<p>Choose a world to explore</p>
-<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-<button onclick="moonChooseStage('Earth')" class="moonStage">🌍 EARTH</button>
-<button onclick="moonChooseStage('Moon')" class="moonStage">🌕 MOON</button>
-<button onclick="moonChooseStage('Saturn')" class="moonStage">🪐 SATURN</button>
-<button onclick="moonChooseStage('Asteroids')" class="moonStage">☄️ ASTEROIDS</button>
-<button onclick="moonChooseStage('Mars')" class="moonStage">🔴 MARS</button>
-<button onclick="moonChooseStage('Deep Space')" class="moonStage">🌌 DEEP SPACE</button>
-</div>
-<button onclick="document.getElementById('moonStageMenu').style.display='none';show('adventure')"
-style="margin-top:16px;padding:12px 25px">BACK TO GAME</button>
-</section>
+<section id="moonStageMenu" style="display:none!important"></section>
 <style>
 .moonStage{
 min-height:90px;background:#102b50;color:white;
@@ -1303,6 +1287,39 @@ font-size:20px;font-weight:bold">
 <section id="adventure" style="display:none;width:100%;max-width:1600px;margin:auto;padding:8px">
 <h2>MOON ONE: THE LAST SIGNAL</h2>
 <canvas id="moonAdventure" style="width:100%;height:auto;display:block;background:#070b20;image-rendering:pixelated;touch-action:pan-y"></canvas>
+<div id="moonSuitPicker" style="margin:12px auto;padding:12px;max-width:500px;background:#171333;border:1px solid #9870d1;border-radius:12px;color:white;text-align:center">
+  <label for="moonSuitColor">ASTRONAUT SUIT COLOR</label>
+  <input id="moonSuitColor" type="color" value="#e9f2ff" style="width:65px;height:38px;vertical-align:middle;margin-left:12px">
+</div>
+<script>
+(function(){
+ const picker=document.getElementById('moonSuitColor');
+ if(!picker)return;
+ picker.value=localStorage.getItem('moonSuitColor')||'#e9f2ff';
+ picker.addEventListener('input',function(){
+   localStorage.setItem('moonSuitColor',picker.value);
+ });
+})();
+</script>
+
+
+<div id="moonDisplaySettings" style="
+background:#101a35;border:1px solid #536eaa;
+border-radius:14px;padding:12px;margin:12px auto;
+max-width:600px;color:white;font-family:monospace">
+ <label for="moonZoom">GAME ZOOM</label>
+ <input id="moonZoom" type="range" min="80" max="150"
+ value="100" step="5" style="width:100%">
+ <div style="display:flex;justify-content:space-between;gap:8px">
+  <span id="moonZoomValue">100%</span>
+  <button id="moonFullscreen" type="button"
+   style="border:1px solid #65dfff;background:#173d79;
+   color:white;border-radius:30px;padding:9px 16px">
+   FULL SCREEN
+  </button>
+ </div>
+</div>
+
 
 <div id="touchControls" style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px auto;max-width:600px">
 <button class="touchBtn" data-key="ArrowLeft">LEFT</button>
@@ -1345,7 +1362,45 @@ document.addEventListener('DOMContentLoaded',()=>{
  });
 });
 </script>
-\n<script src="game/cutscenes.js"></script>
+\n
+<script>
+(function(){
+ const canvas=document.getElementById('moonAdventure');
+ const zoom=document.getElementById('moonZoom');
+ const label=document.getElementById('moonZoomValue');
+ const full=document.getElementById('moonFullscreen');
+
+ if(zoom && canvas){
+   zoom.value=localStorage.getItem('moonZoom') || '100';
+   function applyZoom(){
+     const v=Number(zoom.value);
+     canvas.style.width=v+'%';
+     canvas.style.maxWidth='none';
+     label.textContent=v+'%';
+     localStorage.setItem('moonZoom',String(v));
+   }
+   zoom.addEventListener('input',applyZoom);
+   applyZoom();
+ }
+
+ if(full){
+   full.addEventListener('click',async function(){
+     const target=document.getElementById('adventure');
+     try {
+       if(!document.fullscreenElement && target.requestFullscreen){
+         await target.requestFullscreen();
+       } else if(document.exitFullscreen){
+         await document.exitFullscreen();
+       }
+     } catch(e) {
+       alert('FULL SCREEN IS NOT AVAILABLE ON THIS DEVICE');
+     }
+   });
+ }
+})();
+</script>
+
+<script src="game/cutscenes.js"></script>
 
 <div id="moonCinema" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(1,4,18,.96);color:white;align-items:center;justify-content:center;padding:22px;text-align:center;font-family:monospace">
  <div style="width:min(560px,95%);border:2px solid #6b8edc;background:#101a35;padding:24px;border-radius:12px">
@@ -1374,4 +1429,25 @@ font-family:monospace;padding:20px">
  </div>
 </div>
 
+
+<style>/* MOON ONE ROUND CONTROLS */
+.touchBtn {
+ background:linear-gradient(145deg,#244b85,#111e43);
+ color:white;
+ border:2px solid #65dfff;
+ border-radius:50%;
+ width:62px;
+ height:62px;
+ min-width:62px;
+ padding:5px;
+ font-size:11px;
+ font-weight:bold;
+ box-shadow:0 3px 12px #0008;
+ touch-action:none;
+}
+.touchBtn:active {
+ background:#087da8;
+ transform:scale(.94);
+}
+</style>
 </body></html>

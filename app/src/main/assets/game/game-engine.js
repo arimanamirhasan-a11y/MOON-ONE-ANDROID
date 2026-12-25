@@ -420,119 +420,42 @@ function rect(x,y,w,h,color){
   ctx.fillRect(Math.round(x-camera),Math.round(y),w,h);
 }
 
-
 function drawBackground(){
-  const world = moonCurrentWorld || "Saturn";
-  const palettes = {
-    Saturn: ["#06102b","#176bd0","#5574b7"],
-    Moon: ["#080d20","#aeb8c9","#747d91"],
-    Mars: ["#260c12","#d84d35","#873c32"],
-    Earth: ["#071b38","#247ed1","#286b55"],
-    Asteroids: ["#090719","#8a66b8","#55506e"],
-    "Deep Space": ["#030313","#704bd0","#514a83"]
-  };
-  const colors = palettes[world] || palettes.Saturn;
-
-  ctx.fillStyle = colors[0];
+  ctx.fillStyle=(MOON_WORLDS[moonCurrentWorld]||MOON_WORLDS.Saturn).sky;
   ctx.fillRect(0,0,W,H);
 
-  // Stars
-  for(let i=0;i<110;i++){
+  for(let i=0;i<100;i++){
     let x=(i*137-camera*.18)%(W+40);
     if(x<0)x+=W+40;
     let y=(i*71)%H;
-    ctx.fillStyle=i%4===0?"#62caff":"#ffffff";
+    ctx.fillStyle=i%4===0?'#62caff':'#ffffff';
     ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
   }
 
-  // Planet-specific scenery
-  if(world==="Saturn"){
-    ctx.save();
-    ctx.translate(650-camera*.12,150);
-    ctx.strokeStyle="#d6bd82";
-    ctx.lineWidth=17;
-    ctx.beginPath();
-    ctx.ellipse(0,0,180,48,-.35,0,Math.PI*2);
-    ctx.stroke();
-    ctx.fillStyle="#176bd0";
-    ctx.beginPath();
-    ctx.arc(0,0,100,0,Math.PI*2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  if(world==="Mars"){
-    // Large red planet
-    ctx.fillStyle="#b93e2e";
-    ctx.beginPath();
-    ctx.arc(650-camera*.10,130,95,0,Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle="#e8784b";
-    ctx.fillRect(590-camera*.10,95,100,13);
-    ctx.fillRect(620-camera*.10,145,75,12);
-
-    // Red mountains
-    for(let i=0;i<12;i++){
-      let x=((i*150-camera*.25)%(W+180)+W+180)%(W+180)-70;
-      ctx.fillStyle=i%2?"#873329":"#b94b35";
-      ctx.beginPath();
-      ctx.moveTo(x,H);
-      ctx.lineTo(x+65,H-95-(i%3)*22);
-      ctx.lineTo(x+135,H);
-      ctx.fill();
-    }
-  }
-
-  if(world==="Moon"){
-    // Grey moon
-    ctx.fillStyle="#b7c0d0";
-    ctx.beginPath();
-    ctx.arc(650-camera*.10,130,92,0,Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle="#8994a8";
-    for(let i=0;i<9;i++){
-      ctx.beginPath();
-      ctx.arc(600-camera*.10+(i*23)%100,95+(i*31)%90,7+(i%3)*4,0,Math.PI*2);
-      ctx.fill();
-    }
-    // Lunar craters
-    for(let i=0;i<10;i++){
-      let x=((i*170-camera*.22)%(W+120)+W+120)%(W+120)-50;
-      ctx.fillStyle="#777f91";
-      ctx.beginPath();
-      ctx.ellipse(x,H-28,28+(i%3)*8,10,0,0,Math.PI*2);
-      ctx.fill();
-    }
-  }
-
-  if(world==="Earth"){
-    // Blue planet and green continents
-    ctx.fillStyle="#247ed1";
-    ctx.beginPath();
-    ctx.arc(650-camera*.10,130,100,0,Math.PI*2);
-    ctx.fill();
-    ctx.fillStyle="#36a66a";
-    ctx.fillRect(600-camera*.10,80,65,28);
-    ctx.fillRect(665-camera*.10,135,42,38);
-    ctx.fillRect(575-camera*.10,150,30,22);
-  }
-
-  if(world==="Asteroids" || world==="Deep Space"){
-    for(let i=0;i<18;i++){
-      let x=((i*113-camera*.30)%(W+100)+W+100)%(W+100);
-      let y=80+(i*53)%260;
-      ctx.fillStyle=colors[2];
-      ctx.fillRect(x,y,30,20);
-      ctx.fillRect(x+6,y-9,17,10);
-      ctx.fillRect(x+12,y+18,12,8);
-    }
-  }
+  // Blue pixel Saturn
+  ctx.save();
+  ctx.translate(650-camera*.12,185);
+  ctx.strokeStyle='#286ad8';
+  ctx.lineWidth=18;
+  ctx.beginPath();
+  ctx.ellipse(0,0,180,48,-.35,0,Math.PI*2);
+  ctx.stroke();
+  ctx.fillStyle='#174eae';
+  ctx.beginPath();
+  ctx.arc(0,0,105,0,Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle='#3987ed';
+  ctx.fillRect(-75,-45,150,20);
+  ctx.fillRect(-90,-10,180,18);
+  ctx.fillRect(-65,30,130,16);
+  ctx.restore();
 
   // Distant floating rocks
-  for(let i=0;i<9;i++){
-    let x=((i*151-camera*.3)%(W+100)+W+100)%(W+100);
-    let y=245+(i*37)%120;
-    ctx.fillStyle=colors[2];
+  for(let i=0;i<13;i++){
+    let x=(i*113-camera*.3)%(W+100);
+    if(x<0)x+=W+100;
+    let y=220+(i*53)%180;
+    ctx.fillStyle=(MOON_WORLDS[moonCurrentWorld]||MOON_WORLDS.Saturn).rock;
     ctx.fillRect(x,y,25,15);
     ctx.fillRect(x+5,y-7,18,8);
   }
@@ -541,20 +464,23 @@ function drawBackground(){
 function drawPlatform(p){
   const x=p.x-camera;
   if(x+p.w<0||x>W)return;
-  ctx.fillStyle='#45558a';
+  ctx.fillStyle='#493477';
   ctx.fillRect(x,p.y,p.w,p.h);
-  ctx.fillStyle='#7189bd';
+  ctx.fillStyle='#9870d1';
   ctx.fillRect(x,p.y,p.w,7);
-  ctx.fillStyle='#8bdc86';
+  ctx.fillStyle='#bd91ff';
   ctx.fillRect(x,p.y-5,p.w,6);
 
   for(let bx=0;bx<p.w;bx+=26){
-    ctx.fillStyle='#28365f';
+    ctx.fillStyle='#30204f';
     ctx.fillRect(x+bx,p.y+13,20,13);
-    ctx.fillStyle='#586b9b';
+    ctx.fillStyle='#72539e';
     ctx.fillRect(x+bx+3,p.y+15,12,5);
   }
 }
+
+
+let moonSuitColor = localStorage.getItem('moonSuitColor') || '#e9f2ff';
 
 function drawAstronaut(){
   const now = performance.now();
@@ -575,7 +501,7 @@ function drawAstronaut(){
   ctx.fillRect(x+3,y+24,5,7);
 
   // Legs
-  ctx.fillStyle='#e6edf7';
+  ctx.fillStyle=moonSuitColor;
   ctx.fillRect(x+9,y+34,8,13+step);
   ctx.fillRect(x+20,y+34,8,13-step);
 
@@ -585,7 +511,7 @@ function drawAstronaut(){
   ctx.fillRect(x+19,y+46-step,13,6);
 
   // Body
-  ctx.fillStyle='#e9f2ff';
+  ctx.fillStyle=moonSuitColor;
   ctx.fillRect(x+8,y+18,20,21);
   ctx.fillStyle='#55cfff';
   ctx.fillRect(x+14,y+24,10,8);
@@ -593,7 +519,7 @@ function drawAstronaut(){
   ctx.fillRect(x+16,y+26,6,4);
 
   // Arms
-  ctx.fillStyle='#dceaff';
+  ctx.fillStyle=moonSuitColor;
   ctx.fillRect(x+1,y+22,8,17);
   ctx.fillRect(x+27,y+22,7,17);
   ctx.fillStyle='#6683ad';
@@ -603,7 +529,7 @@ function drawAstronaut(){
   // Helmet
   ctx.fillStyle='#8fa9ca';
   ctx.fillRect(x+6,y,25,23);
-  ctx.fillStyle='#f1f7ff';
+  ctx.fillStyle=moonSuitColor;
   ctx.fillRect(x+9,y+2,19,17);
   ctx.fillStyle='#075db9';
   ctx.fillRect(x+11,y+4,15,12);
@@ -649,17 +575,32 @@ function fire(){
 
 let invulnerableUntil = 0;
 
+
+
 function takeDamage(knockback=100){
   const now = performance.now();
-  if(now < invulnerableUntil) return false;
+  if(gameOver || finished || now < invulnerableUntil) return false;
 
   invulnerableUntil = now + 1300;
+  player.lives--;
   player.x = Math.max(0, player.x - knockback);
   player.vy = -5;
-  player.lives--;
   sound(130, .2);
+
+  if(player.lives <= 0){
+    player.lives = 0;
+    gameOver = true;
+
+    const best = Number(localStorage.getItem('moonBestScore') || 0);
+    if(score > best){
+      localStorage.setItem('moonBestScore', String(score));
+    }
+  }
+
   return true;
 }
+
+
 
 function update(){
   if(gameOver||finished)return;
@@ -709,6 +650,7 @@ function update(){
     player.y=300;
     player.vy=0;
     takeDamage(180);
+    return;
   }
 
   for(const e of enemies){
@@ -718,6 +660,7 @@ function update(){
     if(player.x+player.w>e.x&&player.x<e.x+30&&
        player.y+player.h>e.y&&player.y<e.y+27){
       takeDamage(90);
+      return;
     }
   }
 
@@ -725,6 +668,7 @@ function update(){
     if(player.x+player.w>h.x&&player.x<h.x+h.w&&
        player.y+player.h>h.y-10&&player.y<h.y+h.h){
       takeDamage(120);
+      return;
     }
   }
 
@@ -838,6 +782,10 @@ function draw(){
     ctx.fillText(finished?'WORLD COMPLETE: '+moonCurrentWorld.toUpperCase()+'!':'MISSION FAILED',W/2,240);
     ctx.font='20px monospace';
     ctx.fillText('TAP TO RESTART',W/2,290);
+    ctx.font='18px monospace';
+    ctx.fillStyle='#ffe58a';
+    ctx.fillText('SCORE: '+score,W/2,330);
+    ctx.fillText('BEST: '+Math.max(score,Number(localStorage.getItem('moonBestScore')||0)),W/2,360);
     ctx.textAlign='left';
   }
 }
@@ -866,6 +814,10 @@ function loop(){
   draw();
   requestAnimationFrame(loop);
 }
+
+canvas.addEventListener('pointerdown', function moonRestartTap(){
+  if(gameOver || finished) restart();
+});
 
 function restart(){
   location.reload();
@@ -909,276 +861,79 @@ canvas.addEventListener('pointerdown',()=>{
   if(gameOver||finished)restart();
 });
 
+
+// MOON ONE PIXEL SPACE BACKGROUND
+function drawBackground() {
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = '#03091f';
+  ctx.fillRect(0, 0, w, h);
+
+  // Stars
+  for (let i = 0; i < 95; i++) {
+    const x = ((i * 137 + 43) % w);
+    const y = ((i * 79 + 19) % Math.floor(h * 0.78));
+    const size = i % 9 === 0 ? 4 : 2;
+    ctx.fillStyle = i % 4 === 0 ? '#a9dfff' : '#e5f4ff';
+    ctx.fillRect(x, y, size, size);
+  }
+
+  // Distant blue planet
+  ctx.fillStyle = '#176b9e';
+  ctx.fillRect(w - 165, 55, 58, 65);
+  ctx.fillStyle = '#63c9e8';
+  ctx.fillRect(w - 157, 48, 42, 8);
+  ctx.fillRect(w - 157, 120, 42, 7);
+  ctx.fillRect(w - 178, 76, 13, 7);
+  ctx.fillRect(w - 94, 76, 13, 7);
+
+  // Purple planet
+  ctx.fillStyle = '#44216f';
+  ctx.fillRect(285, 100, 145, 32);
+  ctx.fillRect(305, 85, 105, 15);
+  ctx.fillRect(310, 132, 95, 10);
+  ctx.fillStyle = '#8d4ac2';
+  ctx.fillRect(330, 106, 45, 9);
+  ctx.fillRect(380, 91, 48, 8);
+
+  // Small blue planet
+  ctx.fillStyle = '#167bb7';
+  ctx.fillRect(95, 205, 32, 30);
+  ctx.fillStyle = '#8be8ff';
+  ctx.fillRect(102, 211, 13, 8);
+
+  // Small yellow planet
+  ctx.fillStyle = '#d9a64a';
+  ctx.fillRect(540, 250, 58, 20);
+  ctx.fillRect(550, 241, 38, 9);
+  ctx.fillStyle = '#ffe49a';
+  ctx.fillRect(548, 255, 42, 6);
+
+  // Pixel spaceship
+  const sx = 465;
+  const sy = 125;
+  ctx.fillStyle = '#542b91';
+  ctx.fillRect(sx, sy + 10, 78, 22);
+  ctx.fillRect(sx + 15, sy, 45, 10);
+  ctx.fillRect(sx + 20, sy + 32, 35, 7);
+  ctx.fillStyle = '#a86aff';
+  ctx.fillRect(sx + 25, sy + 12, 22, 8);
+  ctx.fillStyle = '#ffb84d';
+  ctx.fillRect(sx + 64, sy + 15, 8, 10);
+
+  // Bottom space horizon
+  ctx.fillStyle = '#15163e';
+  ctx.fillRect(0, h - 48, w, 48);
+  ctx.fillStyle = '#6655a7';
+  ctx.fillRect(0, h - 48, w, 5);
+  ctx.fillStyle = '#34336d';
+  for (let x = 0; x < w; x += 38) {
+    ctx.fillRect(x, h - 27, 19, 4);
+  }
+  ctx.fillStyle = '#75dfff';
+  ctx.fillRect(0, h - 5, w, 5);
+}
+
 loop();
-
-// MOON_COMPLETE_CAMPAIGN_V1
-const MOON_CAMPAIGN = [
- {world:"Moon", title:"THE MOON", lines:[
-  "MISSION CONTROL: The energy signal begins here.",
-  "ASTRONAUT: I will find the missing crystals.",
-  "UNKNOWN VOICE: You are not alone out here."
- ]},
- {world:"Mars", title:"THE RED PLANET", lines:[
-  "ASTRONAUT: The signal brought me to Mars.",
-  "SHADOW: Turn back. You do not know the truth.",
-  "ASTRONAUT: Then tell me what happened."
- ]},
- {world:"Saturn", title:"THE ROCKET", lines:[
-  "MISSION CONTROL: Rocket systems are ready.",
-  "ASTRONAUT: Setting course for deep space.",
-  "SHADOW: The Core is waiting."
- ]},
- {world:"Asteroids", title:"SHADOW", lines:[
-  "SHADOW: I tried to stop you.",
-  "ASTRONAUT: We can stop the Core together.",
-  "SHADOW: Then prove you can survive."
- ]},
- {world:"Deep Space", title:"THE LIVING CORE", lines:[
-  "THE CORE: I have watched your world for centuries.",
-  "ASTRONAUT: Your power ends here.",
-  "THE CORE: You cannot destroy what gives you life."
- ]},
- {world:"Earth", title:"THE RETURN", lines:[
-  "SHADOW: Take the energy home. I will hold it back.",
-  "ASTRONAUT: Shadow, no!",
-  "MISSION CONTROL: Earth has received energy for 80 years.",
-  "ASTRONAUT: Then this journey was never about the crystals.",
-  "SOME HEROES SAVE THE WORLD. SOME DISAPPEAR INTO THE STARS."
- ]}
-];
-
-let moonCampaignIndex = Number(localStorage.getItem("moonCampaignIndex") || 0);
-let moonSceneActive = false;
-let moonSceneLine = 0;
-let moonTransitionDone = false;
-let moonBoss = null;
-let moonBossStage = -1;
-let moonBossMessage = "";
-
-function moonSaveGame() {
-  const data = {
-    stage: moonCampaignIndex,
-    world: moonCurrentWorld,
-    x: player.x,
-    y: player.y,
-    lives: player.lives,
-    score: score,
-    crystals: crystalsFound
-  };
-  localStorage.setItem("moonCompleteSave", JSON.stringify(data));
-  localStorage.setItem("moonCampaignIndex", String(moonCampaignIndex));
-  moonCampaignMessage("GAME SAVED");
-}
-
-function moonLoadGame() {
-  let data;
-  try { data = JSON.parse(localStorage.getItem("moonCompleteSave") || "null"); }
-  catch(e) { data = null; }
-  if (!data) {
-    moonCampaignMessage("NO SAVED GAME");
-    return;
-  }
-  moonCampaignIndex = Math.max(0, Math.min(5, Number(data.stage) || 0));
-  moonStartStage(MOON_CAMPAIGN[moonCampaignIndex].world);
-  player.x = Math.max(0, Number(data.x) || 80);
-  player.y = Math.max(0, Number(data.y) || 390);
-  player.lives = Math.max(1, Number(data.lives) || 5);
-  score = Number(data.score) || 0;
-  crystalsFound = Number(data.crystals) || 0;
-  gameOver = false;
-  finished = false;
-  moonSceneActive = false;
-  moonTransitionDone = false;
-  moonCampaignMessage("SAVE LOADED");
-}
-
-function moonCampaignMessage(message) {
-  moonBossMessage = message;
-  setTimeout(() => { if (moonBossMessage === message) moonBossMessage = ""; }, 2200);
-}
-
-function moonShowScene() {
-  const scene = MOON_CAMPAIGN[moonCampaignIndex];
-  moonSceneLine = 0;
-  moonSceneActive = true;
-  const panel = document.getElementById("moonCinema");
-  if (panel) {
-    panel.style.display = "flex";
-    document.getElementById("moonCinemaTitle").textContent = scene.title;
-    document.getElementById("moonCinemaText").textContent = scene.lines[0];
-  }
-}
-
-function moonNextSceneLine() {
-  const scene = MOON_CAMPAIGN[moonCampaignIndex];
-  moonSceneLine++;
-  if (moonSceneLine < scene.lines.length) {
-    document.getElementById("moonCinemaText").textContent = scene.lines[moonSceneLine];
-    return;
-  }
-  moonSceneActive = false;
-  document.getElementById("moonCinema").style.display = "none";
-  if (moonCampaignIndex === 3 || moonCampaignIndex === 4) {
-    moonBossStage = moonCampaignIndex;
-    moonBoss = {x: player.x + 450, y: 330, hp: moonCampaignIndex === 3 ? 180 : 300, max: moonCampaignIndex === 3 ? 180 : 300};
-  }
-  if (moonCampaignIndex === 5) {
-    moonCampaignMessage("MISSION COMPLETE");
-  }
-}
-
-function moonBeginCampaign() {
-  moonCampaignIndex = 0;
-  localStorage.setItem("moonCampaignIndex", "0");
-  moonStartStage(MOON_CAMPAIGN[0].world);
-  moonShowScene();
-}
-
-function moonNextWorld() {
-  if (moonCampaignIndex >= 5) {
-    moonCampaignMessage("THE END");
-    return;
-  }
-  moonCampaignIndex++;
-  localStorage.setItem("moonCampaignIndex", String(moonCampaignIndex));
-  moonStartStage(MOON_CAMPAIGN[moonCampaignIndex].world);
-  moonTransitionDone = false;
-  moonBoss = null;
-  moonBossStage = -1;
-  moonShowScene();
-}
-
-function moonCampaignDraw() {
-  if (!ctx) return;
-  if (moonBoss && !moonSceneActive) {
-    const bx = moonBoss.x - camera;
-    if (bx > -100 && bx < canvas.width + 100) {
-      ctx.save();
-      ctx.fillStyle = moonBossStage === 3 ? "#151525" : "#7c244e";
-      ctx.fillRect(bx, moonBoss.y, 70, 90);
-      ctx.fillStyle = "#ff435e";
-      ctx.fillRect(bx + 14, moonBoss.y + 18, 12, 8);
-      ctx.fillRect(bx + 44, moonBoss.y + 18, 12, 8);
-      ctx.fillStyle = "#20202d";
-      ctx.fillRect(bx - 5, moonBoss.y - 20, 80, 8);
-      ctx.fillStyle = "#ff3e59";
-      ctx.fillRect(bx - 5, moonBoss.y - 20, 80 * moonBoss.hp / moonBoss.max, 8);
-      ctx.restore();
-    }
-  }
-  if (moonBossMessage) {
-    ctx.save();
-    ctx.fillStyle = "rgba(0,0,0,.8)";
-    ctx.fillRect(220, 18, 360, 34);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 16px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(moonBossMessage, 400, 41);
-    ctx.restore();
-  }
-}
-
-function moonCampaignUpdate() {
-  if (moonSceneActive) return;
-  if (moonBoss && moonBoss.hp > 0) {
-    moonBoss.x += Math.sin(Date.now() / 500) * 0.8;
-    // Bullets damage the boss when they pass through its area.
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      if (Math.abs(b.x - moonBoss.x) < 75 &&
-          Math.abs(b.y - moonBoss.y - 40) < 70) {
-        moonBoss.hp -= 25;
-        bullets.splice(i, 1);
-        if (moonBoss.hp <= 0) {
-          moonBoss.hp = 0;
-          moonCampaignMessage(moonBossStage === 3 ? "SHADOW DEFEATED" : "THE CORE IS DEFEATED");
-        }
-      }
-    }
-  }
-  if (finished && !moonTransitionDone) {
-    moonTransitionDone = true;
-    moonSaveGame();
-    if (moonBoss && moonBoss.hp > 0) {
-      finished = false;
-      moonCampaignMessage("DEFEAT THE BOSS FIRST");
-      return;
-    }
-    setTimeout(moonNextWorld, 1200);
-  }
-  if (gameOver) moonTransitionDone = false;
-}
-
-const moonOriginalUpdate = update;
-update = function() {
-  if (moonSceneActive) return;
-  moonOriginalUpdate();
-  moonCampaignUpdate();
-};
-
-const moonOriginalDraw = draw;
-draw = function() {
-  moonOriginalDraw();
-  moonCampaignDraw();
-};
-
-window.moonManualSave = moonSaveGame;
-window.moonContinueGame = moonLoadGame;
-window.moonNewCampaign = moonBeginCampaign;
-window.moonNextSceneLine = moonNextSceneLine;
-
-
-// MOON_RECORD_MODE_V1
-let moonBestScore = Number(localStorage.getItem("moonBestScore") || 0);
-let moonRecordStarted = false;
-
-function moonSaveBestScore() {
-  const value = Number(score) || 0;
-  if (value > moonBestScore) {
-    moonBestScore = value;
-    localStorage.setItem("moonBestScore", String(value));
-  }
-}
-
-const moonOldDamage = takeDamage;
-takeDamage = function() {
-  if (gameOver) return;
-  moonSaveBestScore();
-  player.lives = 0;
-  player.vx = 0;
-  player.vy = 0;
-  gameOver = true;
-  sound(130, .2);
-};
-
-const moonRecordOldUpdate = update;
-update = function() {
-  if (!gameOver && !finished) {
-    moonRecordOldUpdate();
-    moonSaveBestScore();
-  }
-  const panel = document.getElementById("moonRecordOver");
-  if (panel) panel.style.display = gameOver ? "flex" : "none";
-};
-
-function moonRestartRecordRun() {
-  moonSaveBestScore();
-  const world = moonCurrentWorld || "Saturn";
-  moonStartStage(world);
-  gameOver = false;
-  finished = false;
-  player.lives = 1;
-  player.x = 80;
-  player.y = 390;
-  player.vx = 0;
-  player.vy = 0;
-  camera = 0;
-  moonRecordStarted = true;
-  const panel = document.getElementById("moonRecordOver");
-  if (panel) panel.style.display = "none";
-}
-
-window.moonRestartRecordRun = moonRestartRecordRun;
-window.moonGetBestScore = () => moonBestScore;
-
 })();
