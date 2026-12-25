@@ -1450,4 +1450,129 @@ font-family:monospace;padding:20px">
  transform:scale(.94);
 }
 </style>
+
+<style id="MOON_ONE_MOBILE_UPGRADE">
+html, body { margin:0; }
+#moonAdventure {
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  max-height:68vh;
+  object-fit:contain;
+  margin:auto;
+  image-rendering:pixelated;
+}
+.touchBtn {
+  min-width:48px !important;
+  min-height:42px !important;
+  padding:7px 12px !important;
+  font-size:14px !important;
+}
+#moonAudioTools {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:8px auto;
+  padding:8px;
+  color:white;
+  font-family:monospace;
+}
+#moonAudioTools button {
+  padding:9px 13px;
+  color:white;
+  background:#17345c;
+  border:2px solid #70dfff;
+  border-radius:8px;
+  font-weight:bold;
+}
+#moonAudioTools input { width:95px; }
+#moonCinema {
+  overflow:auto;
+}
+@media (orientation:landscape) {
+  #moonAdventure { max-height:65vh; }
+}
+</style>
+
+<div id="moonAudioTools">
+  <button id="moonMusicToggle">MUSIC: OFF</button>
+  <label>Music <input id="moonMusicLevel" type="range" min="0" max="100" value="60"></label>
+  <button id="moonFullScreen">FULL SCREEN</button>
+</div>
+
+<script>
+(function(){
+  const music = document.getElementById("moonMusic");
+  const toggle = document.getElementById("moonMusicToggle");
+  const volume = document.getElementById("moonMusicLevel");
+  const full = document.getElementById("moonFullScreen");
+
+  let playing = false;
+
+  if (music) {
+    music.loop = true;
+    music.volume = 0.6;
+    music.pause();
+  }
+
+  toggle.onclick = async function(){
+    if (!music) {
+      toggle.textContent = "MUSIC FILE NOT FOUND";
+      return;
+    }
+    try {
+      if (!playing) {
+        await music.play();
+        playing = true;
+        toggle.textContent = "MUSIC: ON";
+      } else {
+        music.pause();
+        playing = false;
+        toggle.textContent = "MUSIC: OFF";
+      }
+    } catch(e) {
+      toggle.textContent = "TAP TO PLAY";
+    }
+  };
+
+  volume.oninput = function(){
+    if (music) music.volume = Number(volume.value) / 100;
+  };
+
+  full.onclick = async function(){
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape").catch(()=>{});
+        }
+        full.textContent = "EXIT FULL";
+      } else {
+        await document.exitFullscreen();
+        full.textContent = "FULL SCREEN";
+      }
+    } catch(e) {
+      full.textContent = "ROTATE PHONE";
+    }
+  };
+
+  document.addEventListener("fullscreenchange", function(){
+    if (!document.fullscreenElement) full.textContent = "FULL SCREEN";
+  });
+
+  // حذف انتخاب سیاره و منوی مراحل؛ دنیای فعلی حفظ می‌شود
+  document.querySelectorAll("button").forEach(function(b){
+    const t = (b.textContent || "").trim().toLowerCase();
+    if (t.includes("stages - select planet") ||
+        t.includes("select world") ||
+        t.includes("select planet")) {
+      b.style.display = "none";
+    }
+  });
+})();
+</script>
+
 </body></html>

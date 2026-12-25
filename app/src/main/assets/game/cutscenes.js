@@ -136,7 +136,39 @@
     requestAnimationFrame(animateCinematic);
   }
 
+
+  // MOON_CINEMA_VOICE
+  let moonVoiceObserver = null;
+
+  function moonSpeakDialogue(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "en-US";
+    utterance.rate = 0.88;
+    utterance.pitch = 0.92;
+    utterance.volume = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function moonWatchDialogue() {
+    const textNode = overlay && overlay.querySelector("#cutText");
+    if (!textNode) return;
+
+    if (moonVoiceObserver) moonVoiceObserver.disconnect();
+    moonVoiceObserver = new MutationObserver(() => {
+      moonSpeakDialogue(textNode.textContent);
+    });
+    moonVoiceObserver.observe(textNode, {
+      childList: true, characterData: true, subtree: true
+    });
+    moonSpeakDialogue(textNode.textContent);
+  }
+
   function close() {
+    if (moonVoiceObserver) moonVoiceObserver.disconnect();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     clearInterval(timer);
     overlay.remove();
     overlay=null;
@@ -161,10 +193,11 @@
     canvas=overlay.querySelector("canvas");
     ctx=canvas.getContext("2d");
     render();
+    moonWatchDialogue();
     requestAnimationFrame(animateCinematic);
 
     overlay.querySelector("#cutNext").onclick=()=>{
-      if(index<scenes.length-1){index++;render();}
+      if(index<scenes.length-1){index++;render();moonWatchDialogue();}
       else close();
     };
     overlay.querySelector("#cutSkip").onclick=close;
