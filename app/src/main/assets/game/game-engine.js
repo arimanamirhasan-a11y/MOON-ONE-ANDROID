@@ -936,4 +936,51 @@ function drawBackground() {
 }
 
 loop();
+
+/* MOON ENDLESS DIFFICULTY UPGRADE */
+let moonEndlessWave = 1;
+let moonNextWaveAt = 0;
+
+const moonPreviousUpdate = update;
+update = function(){
+  moonPreviousUpdate();
+
+  if(finished && !gameOver){
+    finished = false;
+    moonEndlessWave++;
+
+    player.x = 80;
+    player.y = 300;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = false;
+    camera = 0;
+
+    const extra = Math.min(moonEndlessWave, 12);
+
+    // New traps appear in every new wave.
+    for(let i=0; i<extra+3; i++){
+      const x = 420 + i * Math.max(150, 300 - moonEndlessWave * 8);
+      hazards.push({
+        x:x,
+        y:435,
+        w:35 + Math.min(25, moonEndlessWave * 2),
+        h:22
+      });
+    }
+
+    // Add more moving enemies as the wave number increases.
+    for(let i=0; i<Math.min(2 + moonEndlessWave, 10); i++){
+      const x = 650 + i * 260;
+      enemies.push({
+        x:x, y:390, dir:i%2 ? 1 : -1,
+        min:x-65, max:x+65
+      });
+    }
+
+    // Keep five-life rules, but do not refill lives between waves.
+    if(player.lives < 1) player.lives = 1;
+  }
+};
+
 })();
