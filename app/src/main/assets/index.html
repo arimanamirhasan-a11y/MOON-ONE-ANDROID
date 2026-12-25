@@ -1575,4 +1575,48 @@ html, body { margin:0; }
 })();
 </script>
 
+
+<style id="MOON_ORIENTATION_SWITCH">
+#moonOrientationButton {
+ position:fixed;
+ right:12px;
+ bottom:18px;
+ z-index:100000;
+ padding:12px 15px;
+ border:2px solid #78dcff;
+ border-radius:12px;
+ background:#102b52;
+ color:white;
+ font-size:14px;
+ font-weight:bold;
+ box-shadow:0 0 12px #278bce;
+}
+</style>
+
+<button id="moonOrientationButton">↻ ROTATE</button>
+
+<script>
+(function(){
+ const b=document.getElementById('moonOrientationButton');
+ let mode=localStorage.getItem('moonOrientation') || 'landscape';
+
+ function applyMode(){
+   if(window.MoonNative){
+     window.MoonNative.setOrientation(mode);
+   }
+   b.textContent = mode === 'landscape'
+     ? '↕ PORTRAIT'
+     : '↔ LANDSCAPE';
+   localStorage.setItem('moonOrientation',mode);
+ }
+
+ b.addEventListener('click',function(){
+   mode = mode === 'landscape' ? 'portrait' : 'landscape';
+   applyMode();
+ });
+
+ applyMode();
+})();
+</script>
+
 </body></html>

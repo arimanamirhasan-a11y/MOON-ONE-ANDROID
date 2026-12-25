@@ -4,7 +4,7 @@
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:label="MOON ONE"
         android:usesCleartextTraffic="true">
-        <activity android:screenOrientation="landscape"
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
